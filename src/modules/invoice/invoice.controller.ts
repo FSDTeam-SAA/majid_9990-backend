@@ -1,3 +1,4 @@
+import * as fs from 'fs';
 import { StatusCodes } from 'http-status-codes';
 import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
@@ -15,11 +16,23 @@ const createInvoice = catchAsync(async (req, res) => {
       const invoiceFile = files?.invoice?.[0] || (req.file as Express.Multer.File | undefined);
       const nidFrontFile = files?.nid_front?.[0] || files?.nidFrontImage?.[0] || files?.idImage?.[0];
       const nidBackFile = files?.nid_back?.[0] || files?.nidBackImage?.[0];
+      const paymentProofFile = files?.paymentProof?.[0];
 
-      const result = await invoiceService.createInvoice(req.body, invoiceFile, {
-            front: nidFrontFile,
-            back: nidBackFile,
-      });
+      let result;
+      try {
+            result = await invoiceService.createInvoice(req.body, invoiceFile, {
+                  front: nidFrontFile,
+                  back: nidBackFile,
+            });
+      } finally {
+            if (paymentProofFile?.path) {
+                  try {
+                        if (fs.existsSync(paymentProofFile.path)) {
+                              fs.unlinkSync(paymentProofFile.path);
+                        }
+                  } catch (_) {}
+            }
+      }
 
       sendResponse(res, {
             statusCode: StatusCodes.CREATED,

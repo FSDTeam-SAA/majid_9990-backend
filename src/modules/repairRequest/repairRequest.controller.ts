@@ -25,6 +25,11 @@ const addNewRepairRequest = catchAsync(async (req, res) => {
                   req.body.devicePasscode = JSON.parse(req.body.devicePasscode);
             } catch (_) {}
       }
+      if (typeof req.body.technicianDetails === 'string') {
+            try {
+                  req.body.technicianDetails = JSON.parse(req.body.technicianDetails);
+            } catch (_) {}
+      }
 
       const result = await repairRequestService.addNewRepairRequest(req.body, files, id);
 
@@ -219,6 +224,11 @@ const updateRepairRequestDetails = catchAsync(async (req, res) => {
       if (typeof req.body.devicePasscode === 'string') {
             try {
                   req.body.devicePasscode = JSON.parse(req.body.devicePasscode);
+            } catch (_) {}
+      }
+      if (typeof req.body.technicianDetails === 'string') {
+            try {
+                  req.body.technicianDetails = JSON.parse(req.body.technicianDetails);
             } catch (_) {}
       }
       const result = await repairRequestService.updateRepairRequestDetails(id as string, req.body);

@@ -546,8 +546,7 @@ const getStaffSessionMembers = async (shopkeeperId: string) => {
 const setStaffPin = async (
       shopkeeperId: string,
       staffId: string,
-      pin: string,
-      ownerPassword: string
+      pin: string
 ) => {
       if (!pin || !/^\d{4}$/.test(pin)) {
             throw new AppError('Enter exactly four PIN digits.', StatusCodes.BAD_REQUEST);
@@ -560,11 +559,6 @@ const setStaffPin = async (
       const owner = await User.findById(shopkeeperId);
       if (!owner) {
             throw new AppError('Owner not found', StatusCodes.NOT_FOUND);
-      }
-
-      const isPasswordMatch = await bcrypt.compare(ownerPassword, owner.password);
-      if (!isPasswordMatch) {
-            throw new AppError('Invalid owner password.', StatusCodes.UNAUTHORIZED);
       }
 
       const isCallerAdmin = owner.role === 'admin' || owner.role === 'super_admin';
@@ -618,7 +612,7 @@ const switchStaffSession = async (
 
       const isPinValid = await bcrypt.compare(pin, staff.staffPin);
       if (!isPinValid) {
-            throw new AppError('Wrong PIN entered. Please try again.', StatusCodes.UNAUTHORIZED);
+            throw new AppError('Wrong PIN entered. Please try again.', StatusCodes.BAD_REQUEST);
       }
 
       const tokenPayload = {
@@ -654,7 +648,7 @@ const returnToOwnerSession = async (
 
       const isPasswordMatch = await bcrypt.compare(password, owner.password);
       if (!isPasswordMatch) {
-            throw new AppError('Invalid owner password.', StatusCodes.UNAUTHORIZED);
+            throw new AppError('Invalid owner password.', StatusCodes.FORBIDDEN);
       }
 
       return { success: true };

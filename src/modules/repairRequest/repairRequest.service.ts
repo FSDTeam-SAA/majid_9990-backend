@@ -16,7 +16,8 @@ import {
 } from '../../utils/passcodeCrypto';
 import { User } from '../user/user.model';
 import Shop from '../shop/shop.model';
-import { IRepairRequest, IRepairRequestStatusUpdatePayload } from './repairRequest.interface';
+import { Technician } from '../technician/technician.model';
+import { IRepairRequest, IRepairRequestStatusUpdatePayload, ITechnicianDetails } from './repairRequest.interface';
 import RepairRequest from './repairRequest.model';
 import { generateRepairStatusPdfBuffer } from './repairPdf.service';
 
@@ -151,6 +152,34 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
       const randomSuffix = Math.floor(10000 + Math.random() * 90000);
       const orderNumber = payload.orderNumber || `R-${randomSuffix}`;
 
+      const rawTechDetails = (payload as any).technicianDetails;
+      const techDetailsObj: ITechnicianDetails | undefined =
+            rawTechDetails && typeof rawTechDetails === 'object'
+                  ? {
+                          name: String(rawTechDetails.name || payload.technician || '').trim(),
+                          companyName: String(rawTechDetails.companyName || '').trim(),
+                          phone: String(rawTechDetails.phone || '').trim(),
+                          email: String(rawTechDetails.email || '').trim().toLowerCase(),
+                          address: String(rawTechDetails.address || '').trim(),
+                    }
+                  : undefined;
+      const resolvedTechnician =
+            techDetailsObj?.name ||
+            String(payload.technician || '').trim();
+      const rawTechId = String((payload as any).technicianId || '').trim();
+      const technicianId =
+            rawTechId && Types.ObjectId.isValid(rawTechId)
+                  ? new Types.ObjectId(rawTechId)
+                  : null;
+      const hasTechDetails = Boolean(
+            techDetailsObj &&
+                  (techDetailsObj.name ||
+                        techDetailsObj.companyName ||
+                        techDetailsObj.phone ||
+                        techDetailsObj.email ||
+                        techDetailsObj.address)
+      );
+
       const historyEvents = payload.history && payload.history.length > 0 ? payload.history : [
             {
                   title: 'Request Booked',
@@ -160,7 +189,7 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
             },
             {
                   title: 'In Progress',
-                  description: `Assigned to: ${payload.technician?.trim() || 'Unassigned'} - Ready to start`,
+                  description: `Assigned to: ${resolvedTechnician || 'Unassigned'} - Ready to start`,
                   actor: 'Shopkeeper',
                   createdAt: new Date(),
             },
@@ -228,7 +257,9 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
             issues: normalizedIssues,
             evidencePhotos,
             history: historyEvents,
-            technician: payload.technician?.trim(),
+            technician: resolvedTechnician,
+            technicianId,
+            ...(hasTechDetails ? { technicianDetails: techDetailsObj } : {}),
             status: payload.status || 'inProgress',
             expectedCollectionDate: payload.expectedCollectionDate
                   ? new Date(payload.expectedCollectionDate)
@@ -273,8 +304,10 @@ const getMyRepairRequestsHistory = async (userId: string, query: any) => {
             filter.$and = andConditions;
       }
 
-      const data = await RepairRequest.find(filter).skip(skip).limit(limit).sort({ createdAt: -1, _id: -1 });
-      const total = await RepairRequest.countDocuments(filter);
+      const [data, total] = await Promise.all([
+            RepairRequest.find(filter).skip(skip).limit(limit).sort({ createdAt: -1, _id: -1 }).lean(),
+            RepairRequest.countDocuments(filter),
+      ]);
 
       return {
             data,
@@ -1059,12 +1092,27 @@ const getUserDescriptions = async (userId: string) => {
 };
 
 const getTechnicians = async (userId: string) => {
-      const technicians = await RepairRequest.distinct('technician', {
-            userId,
-            technician: { $exists: true, $ne: '' },
-      });
+      const [distinctNames, savedTechnicians] = await Promise.all([
+            RepairRequest.distinct('technician', {
+                  userId,
+                  technician: { $exists: true, $ne: '' },
+            }),
+            Technician.find({ userId: new Types.ObjectId(String(userId)), isActive: { $ne: false } })
+                  .select('name')
+                  .lean(),
+      ]);
 
-      return technicians.sort((first, second) => first.localeCompare(second));
+      const merged = new Set<string>();
+      for (const name of distinctNames) {
+            const clean = String(name || '').trim();
+            if (clean) merged.add(clean);
+      }
+      for (const tech of savedTechnicians) {
+            const clean = String(tech.name || '').trim();
+            if (clean) merged.add(clean);
+      }
+
+      return Array.from(merged).sort((first, second) => first.localeCompare(second));
 };
 
 // Add this method to the repairRequestService object
@@ -1183,6 +1231,22 @@ const updateRepairRequestDetails = async (id: string, payload: any) => {
       if (payload.description !== undefined) updateData.description = payload.description;
       if (payload.technician !== undefined) updateData.technician = payload.technician;
       if (payload.technicianName !== undefined) updateData.technician = payload.technicianName;
+      if (payload.technicianId !== undefined) {
+            const tid = String(payload.technicianId || '').trim();
+            updateData.technicianId = tid && Types.ObjectId.isValid(tid) ? new Types.ObjectId(tid) : null;
+      }
+      if (payload.technicianDetails !== undefined && typeof payload.technicianDetails === 'object') {
+            updateData.technicianDetails = {
+                  name: String(payload.technicianDetails.name || '').trim(),
+                  companyName: String(payload.technicianDetails.companyName || '').trim(),
+                  phone: String(payload.technicianDetails.phone || '').trim(),
+                  email: String(payload.technicianDetails.email || '').trim().toLowerCase(),
+                  address: String(payload.technicianDetails.address || '').trim(),
+            };
+            if (!updateData.technician && updateData.technicianDetails.name) {
+                  updateData.technician = updateData.technicianDetails.name;
+            }
+      }
 
       const passcodeField = buildPasscodeField(payload.devicePasscode);
       if (passcodeField) {

@@ -348,25 +348,38 @@ const createInvoice = async (
             throw new AppError('Card last four digits must contain exactly 4 numbers', StatusCodes.BAD_REQUEST);
       }
 
-      const invoiceFile = await buildInvoiceFile(file, payload.invoice);
+      const templatePromise = String(payload.invoiceTemplate ?? '').trim()
+            ? Promise.resolve(String(payload.invoiceTemplate ?? '').trim())
+            : User.findById(shopkeeperId)
+                    .select('invoiceTemplate')
+                    .lean()
+                    .then((user) => user?.invoiceTemplate || 'default');
 
-      // Handle ID image uploads (e.g. from Purchase Invoice trade-in)
+      // Run invoice PDF, optional ID image uploads, and template lookup concurrently
+      const [invoiceFile, frontUpload, backUpload, invoiceTemplate] = await Promise.all([
+            buildInvoiceFile(file, payload.invoice),
+            nidFiles?.front
+                  ? uploadToCloudinary(nidFiles.front.path).finally(() => {
+                          try {
+                                if (nidFiles.front && fs.existsSync(nidFiles.front.path)) {
+                                      fs.unlinkSync(nidFiles.front.path);
+                                }
+                          } catch (_) {}
+                    })
+                  : Promise.resolve(null),
+            nidFiles?.back
+                  ? uploadToCloudinary(nidFiles.back.path).finally(() => {
+                          try {
+                                if (nidFiles.back && fs.existsSync(nidFiles.back.path)) {
+                                      fs.unlinkSync(nidFiles.back.path);
+                                }
+                          } catch (_) {}
+                    })
+                  : Promise.resolve(null),
+            templatePromise,
+      ]);
+
       let idImagesData: IInvoiceIdImages | undefined = undefined;
-      let frontUpload = null;
-      let backUpload = null;
-
-      if (nidFiles?.front) {
-            frontUpload = await uploadToCloudinary(nidFiles.front.path);
-            try {
-                  if (fs.existsSync(nidFiles.front.path)) fs.unlinkSync(nidFiles.front.path);
-            } catch (_) {}
-      }
-      if (nidFiles?.back) {
-            backUpload = await uploadToCloudinary(nidFiles.back.path);
-            try {
-                  if (fs.existsSync(nidFiles.back.path)) fs.unlinkSync(nidFiles.back.path);
-            } catch (_) {}
-      }
 
       if (frontUpload?.secure_url || backUpload?.secure_url) {
             const deleteAfter = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000); // 28 days
@@ -394,11 +407,7 @@ const createInvoice = async (
             }
       }
 
-      let invoiceTemplate = String(payload.invoiceTemplate ?? '').trim();
-      if (!invoiceTemplate) {
-            const user = await User.findById(shopkeeperId).select('invoiceTemplate');
-            invoiceTemplate = user?.invoiceTemplate || 'default';
-      }
+      // invoiceTemplate already resolved concurrently with uploads above
 
       // Process payment allocations to previous customer invoices (Callout 4 & 5)
       let allocations: Array<{ invoiceId: string; amountApplied: number }> = [];
@@ -664,7 +673,8 @@ const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePagi
                   .populate('customerInfo')
                   .populate('itemsIds', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
                   .populate('lineItems.itemId', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
-                  .sort({ createdAt: -1, _id: -1 });
+                  .sort({ createdAt: -1, _id: -1 })
+                  .lean();
             return invoices.map(sanitizeInvoiceIdImages);
       }
 
@@ -685,7 +695,8 @@ const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePagi
             .populate('lineItems.itemId', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
             .sort({ createdAt: -1, _id: -1 })
             .skip((page - 1) * limit)
-            .limit(limit),
+            .limit(limit)
+            .lean(),
             Invoice.countDocuments(filter),
       ]);
 

@@ -154,6 +154,20 @@ const RepairRequestSchema = new Schema<IRepairRequest>(
             evidencePhotos: [EvidencePhotoSchema],
             history: [RepairHistorySchema],
             technician: { type: String, trim: true, default: '' },
+            technicianId: { type: Schema.Types.ObjectId, ref: 'Technician', default: null },
+            technicianDetails: {
+                  type: new Schema(
+                        {
+                              name: { type: String, trim: true, default: '' },
+                              companyName: { type: String, trim: true, default: '' },
+                              phone: { type: String, trim: true, default: '' },
+                              email: { type: String, trim: true, lowercase: true, default: '' },
+                              address: { type: String, trim: true, default: '' },
+                        },
+                        { _id: false }
+                  ),
+                  default: undefined,
+            },
             technicianFeedback: { type: String, default: '' },
             status: {
                   type: String,

@@ -325,6 +325,9 @@ class CategoryService {
                                                 },
                                           },
                                     },
+                                    {
+                                          $project: { _id: 1 },
+                                    },
                               ],
                               as: 'items',
                         },

@@ -1620,7 +1620,7 @@ const getMyInventory = async (userId: string, query: Record<string, unknown> = {
       }
 
       if (!shouldPaginate) {
-            return await Inventory.find(filter).populate('userId').sort({ createdAt: -1 });
+            return await Inventory.find(filter).populate('userId').sort({ createdAt: -1 }).lean();
       }
 
       const requestedPage = Number.parseInt(String(query.page ?? ''), 10);
@@ -1647,7 +1647,7 @@ const getMyInventory = async (userId: string, query: Record<string, unknown> = {
       }
 
       const [data, total] = await Promise.all([
-            Inventory.find(filter).populate('userId').sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit),
+            Inventory.find(filter).populate('userId').sort({ createdAt: -1, _id: -1 }).skip((page - 1) * limit).limit(limit).lean(),
             Inventory.countDocuments(filter),
       ]);
 

@@ -201,9 +201,9 @@ const getStaffSessionMembers = catchAsync(async (req, res) => {
 const setStaffPin = catchAsync(async (req, res) => {
       const shopkeeperId = req.user._id.toString();
       const staffId = Array.isArray(req.params.staffId) ? req.params.staffId[0] : req.params.staffId;
-      const { pin, password } = req.body;
+      const { pin } = req.body;
 
-      const result = await userService.setStaffPin(shopkeeperId, staffId, pin, password);
+      const result = await userService.setStaffPin(shopkeeperId, staffId, pin);
 
       sendResponse(res, {
             statusCode: StatusCodes.OK,

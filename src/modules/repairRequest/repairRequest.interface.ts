@@ -79,6 +79,14 @@ export interface IRepairHistoryItem {
       icon?: string;
 }
 
+export interface ITechnicianDetails {
+      name?: string;
+      companyName?: string;
+      phone?: string;
+      email?: string;
+      address?: string;
+}
+
 export interface IRepairRequest {
       orderNumber?: string;
       userId: Types.ObjectId;
@@ -106,6 +114,8 @@ export interface IRepairRequest {
       evidencePhotos?: IEvidencePhoto[];
       history?: IRepairHistoryItem[];
       technician?: string;
+      technicianId?: Types.ObjectId | null;
+      technicianDetails?: ITechnicianDetails;
       technicianFeedback?: string;
       status: RepairStatus;
       waitingForPartsDays?: number;

@@ -15,6 +15,7 @@ router.post(
             { name: 'nidFrontImage', maxCount: 1 },
             { name: 'nidBackImage', maxCount: 1 },
             { name: 'idImage', maxCount: 1 },
+            { name: 'paymentProof', maxCount: 1 },
       ]),
       invoiceController.createInvoice
 );

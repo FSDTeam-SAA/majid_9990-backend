@@ -33,6 +33,7 @@ import leaveRouter from '../modules/leave/leave.router';
 import wagesRouter from '../modules/wages/wages.router';
 import masterCatalogueRouter from '../modules/masterCatalogue/masterCatalogue.router';
 import tradeInRouter from '../modules/tradeIn/tradeIn.router';
+import technicianRouter from '../modules/technician/technician.router';
 
 const router = Router();
 
@@ -188,6 +189,10 @@ const moduleRoutes = [
       {
         path: '/trade-in',
         route: tradeInRouter,
+      },
+      {
+        path: '/technicians',
+        route: technicianRouter,
       },
 ];
 moduleRoutes.forEach((route) => router.use(route.path, route.route));
