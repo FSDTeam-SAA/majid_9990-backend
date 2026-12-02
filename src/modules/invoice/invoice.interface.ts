@@ -76,6 +76,72 @@ export interface IInvoiceRepairDetails {
       completionPhotos?: string[];
 }
 
+export interface IPurchaseProductSnapshot {
+      deviceName: string;
+      brand?: string;
+      model?: string;
+      modelNumber?: string;
+      partNumber?: string;
+      upc?: string;
+      ean?: string;
+      sku?: string;
+      imageUrl?: string;
+      year?: number;
+      specs?: Record<string, any>;
+}
+
+export interface IPurchaseUnitRecord {
+      imeiNumber?: string;
+      serialNumber?: string;
+      blacklistStatus?: 'clean' | 'blacklisted' | 'pending' | 'unavailable';
+      activationStatus?: 'off' | 'locked' | 'pending' | 'unavailable';
+      lockStatus?: 'unlocked' | 'locked' | 'pending' | 'unavailable';
+      checkMessage?: string;
+}
+
+export interface IInvoicePurchaseLineSnapshot {
+      lineId: string;
+      categoryKey: string;
+      subType?: string;
+      masterCatalogueId?: string;
+      catalogueBarcode?: string;
+      variantKey?: string;
+      productSnapshot: IPurchaseProductSnapshot;
+      categoryAttributes?: Record<string, any>;
+      quantity: number;
+      unitCost: number;
+      lineTotal: number;
+      marketGuidePrice?: number;
+      notes?: string;
+      identifiers?: IPurchaseUnitRecord[];
+      addToInventory?: boolean;
+      linkedInventoryId?: string;
+}
+
+export interface IPurchasePayoutDetails {
+      method: 'cash' | 'bank_transfer' | 'split' | 'store_credit' | 'unpaid';
+      cashAmount?: number;
+      bankTransferAmount?: number;
+      storeCreditAmount?: number;
+      transferStatus?: 'pending' | 'confirmed' | 'not_applicable';
+      transferReference?: string;
+      paidAt?: Date;
+      idempotencyKey?: string;
+}
+
+export interface IPurchaseIdVerification {
+      documentType: 'driving_licence' | 'passport' | 'national_id';
+      nameOnId?: string;
+      idNumberMasked?: string;
+      idNumberLast4?: string;
+      expiryDate?: string;
+      nameMatchesCustomer?: boolean;
+      confirmedByStaff?: boolean;
+      confirmedAt?: Date;
+      hasFrontImage?: boolean;
+      hasBackImage?: boolean;
+}
+
 export interface IInvoice {
       shopkeeperId: Types.ObjectId;
       shopId?: Types.ObjectId | null;
@@ -103,12 +169,23 @@ export interface IInvoice {
       };
       amountPaid?: number;
       invoiceNumber?: string;
+      draftReference?: string;
+      isDraft?: boolean;
       currency?: string;
       orderDetails?: IInvoiceOrderDetails;
       discountName?: string;
       discountPercentage?: number;
       discountAmount?: number;
       lineItems?: IInvoiceLineItem[];
+      purchaseItems?: IInvoicePurchaseLineSnapshot[];
+      payoutDetails?: IPurchasePayoutDetails;
+      idVerification?: IPurchaseIdVerification;
+      purchaseTermsSnapshot?: {
+            version?: string;
+            bullets?: string[];
+            acceptedAt?: Date;
+      };
+      idempotencyKey?: string;
       idImages?: IInvoiceIdImages;
       idImageDeleteAfter?: Date;
       tradeInConsentId?: Types.ObjectId | null;

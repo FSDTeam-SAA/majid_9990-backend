@@ -31,8 +31,18 @@ import { Inventory } from '../inventory/inventory.model';
 import RepairRequest from '../repairRequest/repairRequest.model';
 import { AuditLog } from '../customer/auditLog.model';
 import { Shop } from '../shop/shop.model';
+import {
+      applyPurchaseAccessFilter,
+      completePurchasePayout,
+      getRecentlyBoughtByShop,
+      linkPurchaseLinesToInventory,
+      upsertPurchaseDraft,
+} from './purchaseInvoice.helper';
 
-export const sanitizeInvoiceIdImages = <T>(invoice: T): T => {
+export const sanitizeInvoiceIdImages = <T>(
+      invoice: T,
+      viewer?: { role?: string; jobRole?: string; customerFacing?: boolean } | null
+): T => {
       if (!invoice) return invoice;
       const invObj: any = typeof (invoice as any).toObject === 'function' ? (invoice as any).toObject() : { ...(invoice as any) };
       const now = Date.now();
@@ -49,7 +59,7 @@ export const sanitizeInvoiceIdImages = <T>(invoice: T): T => {
                   };
             }
       }
-      return invObj as T;
+      return applyPurchaseAccessFilter(invObj, viewer) as T;
 };
 
 const resolveShopkeeperId = async (shopkeeperId?: string) => {
@@ -654,7 +664,11 @@ type InvoicePaginationQuery = {
       shopId?: unknown;
 };
 
-const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePaginationQuery = {}) => {
+const getInvoiceByShopkeeperId = async (
+      shopkeeperId: string,
+      query: InvoicePaginationQuery = {},
+      viewer?: { role?: string; jobRole?: string } | null
+) => {
       const trimmedShopkeeperId = String(shopkeeperId ?? '').trim();
 
       if (!Types.ObjectId.isValid(trimmedShopkeeperId)) {
@@ -664,7 +678,7 @@ const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePagi
       const shouldPaginate = query.page !== undefined || query.limit !== undefined;
 
       if (!shouldPaginate) {
-            const listFilter: Record<string, unknown> = { shopkeeperId: trimmedShopkeeperId };
+            const listFilter: Record<string, unknown> = { shopkeeperId: trimmedShopkeeperId, isDraft: { $ne: true } };
             if (query.shopId && Types.ObjectId.isValid(String(query.shopId))) {
                   listFilter.$or = [{ shopId: new Types.ObjectId(String(query.shopId)) }, { shopId: null }];
             }
@@ -675,14 +689,14 @@ const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePagi
                   .populate('lineItems.itemId', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
                   .sort({ createdAt: -1, _id: -1 })
                   .lean();
-            return invoices.map(sanitizeInvoiceIdImages);
+            return invoices.map((inv) => sanitizeInvoiceIdImages(inv, viewer));
       }
 
       const requestedPage = Number.parseInt(String(query.page ?? ''), 10);
       const requestedLimit = Number.parseInt(String(query.limit ?? ''), 10);
       const page = Number.isFinite(requestedPage) && requestedPage > 0 ? requestedPage : 1;
       const limit = Number.isFinite(requestedLimit) && requestedLimit > 0 ? Math.min(requestedLimit, 1000) : 10;
-      const filter: Record<string, unknown> = { shopkeeperId: trimmedShopkeeperId };
+      const filter: Record<string, unknown> = { shopkeeperId: trimmedShopkeeperId, isDraft: { $ne: true } };
       if (query.shopId && Types.ObjectId.isValid(String(query.shopId))) {
             filter.$or = [{ shopId: new Types.ObjectId(String(query.shopId)) }, { shopId: null }];
       }
@@ -701,7 +715,7 @@ const getInvoiceByShopkeeperId = async (shopkeeperId: string, query: InvoicePagi
       ]);
 
       return {
-            data: data.map(sanitizeInvoiceIdImages),
+            data: data.map((inv) => sanitizeInvoiceIdImages(inv, viewer)),
             meta: {
                   page,
                   limit,
@@ -718,10 +732,13 @@ const getAllInvoices = async () => {
             .populate('itemsIds', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
             .populate('lineItems.itemId', 'itemName imeiNumber serialNumber sku modelNumber units variants expectedPrice image')
             .sort({ createdAt: -1 });
-      return invoices.map(sanitizeInvoiceIdImages);
+      return invoices.map((inv) => sanitizeInvoiceIdImages(inv));
 };
 
-const getInvoiceById = async (id: string) => {
+const getInvoiceById = async (
+      id: string,
+      viewer?: { role?: string; jobRole?: string; customerFacing?: boolean } | null
+) => {
       const trimmedId = String(id ?? '').trim();
       if (!Types.ObjectId.isValid(trimmedId)) {
             throw new AppError('Invalid invoice ID', StatusCodes.BAD_REQUEST);
@@ -737,7 +754,7 @@ const getInvoiceById = async (id: string) => {
             throw new AppError('Invoice not found', StatusCodes.NOT_FOUND);
       }
 
-      return sanitizeInvoiceIdImages(invoice);
+      return sanitizeInvoiceIdImages(invoice, viewer);
 };
 
 const updateInvoice = async (id: string, payload: IInvoicePayload, file?: Express.Multer.File) => {
@@ -1137,16 +1154,28 @@ const sendInvoiceEmail = async (userId: string, payload: ISendInvoiceEmailPayloa
 
       let itemsHtml = '';
       if (invoiceDoc) {
-            const rawItems: any[] = (invoiceDoc.lineItems && invoiceDoc.lineItems.length > 0)
-                  ? invoiceDoc.lineItems
-                  : (invoiceDoc.itemsIds && invoiceDoc.itemsIds.length > 0 ? invoiceDoc.itemsIds.map((it: any) => ({ itemId: it, quantity: 1, name: it.itemName, imeiNumber: it.imeiNumber, serialNumber: it.serialNumber, upcEan: it.sku })) : []);
+            const purchaseLines: any[] = Array.isArray(invoiceDoc.purchaseItems) ? invoiceDoc.purchaseItems : [];
+            const rawItems: any[] =
+                  purchaseLines.length > 0
+                        ? purchaseLines.map((line: any) => ({
+                                name: line.productSnapshot?.deviceName || 'Item',
+                                quantity: line.quantity || 1,
+                                upcEan: line.catalogueBarcode || line.productSnapshot?.upc || line.productSnapshot?.ean,
+                                condition: line.categoryAttributes?.condition,
+                                storage: line.categoryAttributes?.storage,
+                                color: line.categoryAttributes?.color,
+                                units: line.identifiers || [],
+                          }))
+                        : (invoiceDoc.lineItems && invoiceDoc.lineItems.length > 0)
+                              ? invoiceDoc.lineItems
+                              : (invoiceDoc.itemsIds && invoiceDoc.itemsIds.length > 0 ? invoiceDoc.itemsIds.map((it: any) => ({ itemId: it, quantity: 1, name: it.itemName, imeiNumber: it.imeiNumber, serialNumber: it.serialNumber, upcEan: it.sku })) : []);
 
             if (rawItems.length > 0) {
                   const rows = rawItems.map((line: any) => {
                         const itemObj = line.itemId || {};
                         const name = line.name || itemObj.itemName || 'Item';
-                        const imei = line.imeiNumber || itemObj.imeiNumber || (itemObj.units && itemObj.units[0]?.imeiNumber);
-                        const serial = line.serialNumber || itemObj.serialNumber || (itemObj.units && itemObj.units[0]?.serialNumber);
+                        const imei = line.imeiNumber || itemObj.imeiNumber || (line.units?.[0]?.imeiNumber) || (itemObj.units && itemObj.units[0]?.imeiNumber);
+                        const serial = line.serialNumber || itemObj.serialNumber || (line.units?.[0]?.serialNumber) || (itemObj.units && itemObj.units[0]?.serialNumber);
                         const upcEan = line.upcEan || itemObj.sku || (itemObj.categoryAttributes && (itemObj.categoryAttributes.upc || itemObj.categoryAttributes.ean));
                         const units = line.units && line.units.length > 0 ? line.units : (itemObj.units && itemObj.units.length > 0 ? itemObj.units : []);
                         const qty = line.quantity || 1;
@@ -1744,8 +1773,62 @@ const attachCustomerToInvoice = async (
       return sanitizeInvoiceIdImages(populatedInvoice);
 };
 
+const savePurchaseDraft = async (
+      user: { _id?: any; id?: any; shopkeeperId?: any; role?: string; jobRole?: string },
+      shopId: string | null,
+      payload: Record<string, any>
+) => {
+      return upsertPurchaseDraft(user, shopId, payload);
+};
+
+const finalizePurchaseInvoice = async (
+      user: { _id?: any; id?: any; shopkeeperId?: any; role?: string; jobRole?: string },
+      shopId: string | null,
+      payload: Record<string, any>,
+      files?: { invoiceFile?: Express.Multer.File; nidFront?: Express.Multer.File; nidBack?: Express.Multer.File }
+) => {
+      return completePurchasePayout(user, shopId, payload, files);
+};
+
+const addPurchaseInvoiceToInventory = async (
+      invoiceId: string,
+      user: { _id?: any; id?: any; shopkeeperId?: any; role?: string; jobRole?: string }
+) => {
+      if (!Types.ObjectId.isValid(invoiceId)) {
+            throw new AppError('Invalid invoice ID', StatusCodes.BAD_REQUEST);
+      }
+      const shopkeeperId = new Types.ObjectId(
+            user.role === 'staff' && user.shopkeeperId ? String(user.shopkeeperId) : String(user._id || user.id)
+      );
+      const inv = await Invoice.findOne({ _id: new Types.ObjectId(invoiceId), shopkeeperId });
+      if (!inv) {
+            throw new AppError('Purchase invoice not found', StatusCodes.NOT_FOUND);
+      }
+      const items = (inv as any).purchaseItems || [];
+      for (const item of items) {
+            item.addToInventory = true;
+      }
+      const res = await linkPurchaseLinesToInventory(inv, shopkeeperId, inv.shopId ? new Types.ObjectId(String(inv.shopId)) : null);
+      return res;
+};
+
+const getRecentlyBought = async (
+      shopkeeperIdStr: string,
+      shopId?: string | null,
+      categoryKey?: string
+) => {
+      if (!Types.ObjectId.isValid(shopkeeperIdStr)) {
+            throw new AppError('Invalid shopkeeperId', StatusCodes.BAD_REQUEST);
+      }
+      return getRecentlyBoughtByShop(new Types.ObjectId(shopkeeperIdStr), shopId, categoryKey);
+};
+
 const invoiceService = {
       createInvoice,
+      savePurchaseDraft,
+      finalizePurchaseInvoice,
+      addPurchaseInvoiceToInventory,
+      getRecentlyBought,
       getInvoiceById,
       getInvoiceByShopkeeperId,
       getInvoicesByCustomerId,

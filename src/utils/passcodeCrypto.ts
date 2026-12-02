@@ -22,16 +22,40 @@ export interface EncryptedPasscodeResult {
       updatedAt: Date;
 }
 
-export const encryptDevicePasscode = (
-      type: DevicePasscodeType,
-      rawValue: string
-): EncryptedPasscodeResult => {
+export const encryptSecretText = (rawValue: string): string => {
       const cleaned = rawValue.trim();
       const iv = crypto.randomBytes(12);
       const cipher = crypto.createCipheriv(ALGO, getEncryptionKey(), iv);
       const encrypted = Buffer.concat([cipher.update(cleaned, 'utf8'), cipher.final()]);
       const authTag = cipher.getAuthTag();
-      const payload = `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`;
+      return `${iv.toString('hex')}:${authTag.toString('hex')}:${encrypted.toString('hex')}`;
+};
+
+export const decryptSecretText = (encryptedPayload: string): string => {
+      const parts = String(encryptedPayload || '').split(':');
+      if (parts.length !== 3) {
+            throw new Error('Stored encrypted payload is corrupted');
+      }
+      const [ivHex, tagHex, dataHex] = parts;
+      const decipher = crypto.createDecipheriv(
+            ALGO,
+            getEncryptionKey(),
+            Buffer.from(ivHex, 'hex')
+      );
+      decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
+      const decrypted = Buffer.concat([
+            decipher.update(Buffer.from(dataHex, 'hex')),
+            decipher.final(),
+      ]);
+      return decrypted.toString('utf8');
+};
+
+export const encryptDevicePasscode = (
+      type: DevicePasscodeType,
+      rawValue: string
+): EncryptedPasscodeResult => {
+      const cleaned = rawValue.trim();
+      const payload = encryptSecretText(cleaned);
 
       const dotCount = Math.min(Math.max(cleaned.length, 4), 10);
       const maskedValue =
@@ -50,22 +74,7 @@ export const encryptDevicePasscode = (
 };
 
 export const decryptDevicePasscode = (encryptedPayload: string): string => {
-      const parts = String(encryptedPayload || '').split(':');
-      if (parts.length !== 3) {
-            throw new Error('Stored passcode payload is corrupted');
-      }
-      const [ivHex, tagHex, dataHex] = parts;
-      const decipher = crypto.createDecipheriv(
-            ALGO,
-            getEncryptionKey(),
-            Buffer.from(ivHex, 'hex')
-      );
-      decipher.setAuthTag(Buffer.from(tagHex, 'hex'));
-      const decrypted = Buffer.concat([
-            decipher.update(Buffer.from(dataHex, 'hex')),
-            decipher.final(),
-      ]);
-      return decrypted.toString('utf8');
+      return decryptSecretText(encryptedPayload);
 };
 
 export const isAuthorizedTechnicianRole = (params: {

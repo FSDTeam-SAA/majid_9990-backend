@@ -378,6 +378,7 @@ const getCacheStats = () => {
 
 export default {
       searchByBarcode,
+      lookupExternalByBarcode: performBarcodeSearchWithRetry,
       searchByName,
       clearCache,
       getCacheStats,

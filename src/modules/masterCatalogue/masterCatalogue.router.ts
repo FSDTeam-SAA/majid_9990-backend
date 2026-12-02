@@ -10,6 +10,8 @@ const router = Router();
  */
 router.get('/search', masterCatalogueController.searchCatalogue);
 router.get('/stats', masterCatalogueController.getStats);
+router.get('/variants', masterCatalogueController.getModelVariants);
+router.get('/lookup/:code', masterCatalogueController.lookupByBarcode);
 router.get('/barcode/:code', masterCatalogueController.findByBarcode);
 router.get('/:id', masterCatalogueController.getById);
 

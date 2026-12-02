@@ -27,6 +27,7 @@ const createCustomer = async (userId: string, payload: Partial<ICustomer> = {}) 
                   if (payload.lastName && payload.lastName !== exists.lastName) updateFields.lastName = payload.lastName;
                   if (payload.phone && payload.phone !== exists.phone) updateFields.phone = payload.phone;
                   if (payload.address && payload.address !== exists.address) updateFields.address = payload.address;
+                  if (payload.postcode && payload.postcode !== exists.postcode) updateFields.postcode = payload.postcode;
                   if (payload.customerId && payload.customerId !== exists.customerId) updateFields.customerId = payload.customerId;
                   if (payload.shopId && !exists.shopId) updateFields.shopId = payload.shopId;
                   if (Object.keys(updateFields).length > 0) {

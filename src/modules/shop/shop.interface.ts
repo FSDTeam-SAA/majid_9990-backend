@@ -41,6 +41,12 @@ export interface IShop {
     radiusMeters: number;
     enforceGeofence: boolean;
   };
+  purchaseTerms?: {
+    version: string;
+    bullets: string[];
+    fullTerms?: string;
+    updatedAt?: Date;
+  };
   createdAt?: Date;
   updatedAt?: Date;
 }

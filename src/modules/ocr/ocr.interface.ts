@@ -13,6 +13,10 @@ export interface IOCRResponse {
 
 export interface INIDResult {
       nidNumber: string | null;
+      fullName?: string | null;
+      expiryDate?: string | null;
+      documentType?: 'driving_licence' | 'passport' | 'national_id' | null;
+      unreadableFields?: string[];
       isValid: boolean;
       message: string;
       processingTime: number;

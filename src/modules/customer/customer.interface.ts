@@ -6,6 +6,8 @@ export interface ICustomer {
       email?: string;
       phone?: string;
       address?: string;
+      postcode?: string;
+      storeCreditBalance?: number;
       shopkeeperId?: Types.ObjectId;
       shopId?: Types.ObjectId | null;
       salesMethod?: string;

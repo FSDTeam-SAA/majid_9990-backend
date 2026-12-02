@@ -214,6 +214,25 @@ const updateShop = async (user: any, shopId: string, payload: any) => {
     updateData.taxIncludedInPrice = Boolean(payload.taxIncludedInPrice);
   }
 
+  if (payload.purchaseTerms && typeof payload.purchaseTerms === 'object') {
+    const bullets = Array.isArray(payload.purchaseTerms.bullets)
+      ? payload.purchaseTerms.bullets.map((b: unknown) => String(b || '').trim()).filter(Boolean)
+      : undefined;
+    updateData.purchaseTerms = {
+      version: String(payload.purchaseTerms.version || `v-${Date.now()}`).trim(),
+      bullets:
+        bullets && bullets.length > 0
+          ? bullets
+          : [
+              'They own the item and have the right to sell it',
+              'It is not stolen, financed or blocked',
+              'Accounts (iCloud / Google) are removed',
+            ],
+      fullTerms: String(payload.purchaseTerms.fullTerms || '').trim(),
+      updatedAt: new Date(),
+    };
+  }
+
   if (Object.keys(updateData).length === 0) {
     return shop;
   }

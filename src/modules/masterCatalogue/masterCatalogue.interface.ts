@@ -49,6 +49,7 @@ export interface ICatalogueSearchParams {
       query?: string;
       brand?: string;
       category?: string;
+      subType?: string;
       model?: string;
       storage?: string;
       colour?: string;
@@ -57,6 +58,18 @@ export interface ICatalogueSearchParams {
       limit?: number;
       sortBy?: string;
       sortOrder?: 'asc' | 'desc';
+}
+
+export interface IBarcodeLookupResult {
+      status: 'exact' | 'multiple' | 'not_found' | 'invalid_barcode';
+      code: string;
+      barcodeValid: boolean;
+      format?: string;
+      validationReason?: string;
+      candidates: IMasterCatalogue[];
+      item: IMasterCatalogue | null;
+      externalMatch?: Record<string, any> | null;
+      message?: string;
 }
 
 export interface ICatalogueSearchResult {

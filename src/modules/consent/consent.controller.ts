@@ -96,7 +96,11 @@ const declineConsent = catchAsync(async (req, res) => {
 // POST /consent/resend/:identifier (authenticated)
 const resendCode = catchAsync(async (req, res) => {
       const identifier = req.params.identifier as string;
-      const result = await consentService.resendConsentCode(identifier, req.user?._id?.toString());
+      const result = await consentService.resendConsentCode(
+            identifier,
+            req.user?._id?.toString(),
+            req.body
+      );
 
       sendResponse(res, {
             statusCode: StatusCodes.OK,

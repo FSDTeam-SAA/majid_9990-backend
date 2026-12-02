@@ -1,33 +1,73 @@
 import { FilterQuery, Types } from 'mongoose';
 import AppError from '../../errors/AppError';
 import {
+      IBarcodeLookupResult,
       ICatalogueSearchParams,
       ICatalogueSearchResult,
       IMasterCatalogue,
 } from './masterCatalogue.interface';
 import {
       findLocalCatalogueByBarcode,
+      findLocalCatalogueCandidatesByBarcode,
       getLocalCatalogueStats,
       normalizeBarcodeVariants,
+      rankCatalogueItems,
+      resolvePurchaseCategoryFilter,
       searchLocalCatalogue,
+      validateGtinCheckDigit,
 } from './localCatalogueIndex';
 import { MasterCatalogue } from './masterCatalogue.model';
 
-export { normalizeBarcodeVariants };
+export { normalizeBarcodeVariants, validateGtinCheckDigit };
 
 const isDbConnected = (): boolean => MasterCatalogue.db?.readyState === 1;
 
-/**
- * Fast indexed lookup by barcode (UPC / EAN / GTIN / SKU / Part Number)
- */
-const findByBarcode = async (code: string): Promise<IMasterCatalogue | null> => {
-      const cleanCode = String(code || '').trim();
-      if (!cleanCode) return null;
+const deduplicateCandidates = (items: Partial<IMasterCatalogue>[]): IMasterCatalogue[] => {
+      const seen = new Set<string>();
+      const out: IMasterCatalogue[] = [];
+      for (const item of items) {
+            const key = [
+                  String(item.barcode || '').trim(),
+                  String(item.brand || '').trim().toLowerCase(),
+                  String(item.deviceName || '').trim().toLowerCase(),
+                  String(item.partNumber || '').trim().toLowerCase(),
+                  String(item.modelNumber || '').trim().toLowerCase(),
+            ].join('|');
+            if (!seen.has(key)) {
+                  seen.add(key);
+                  out.push(item as IMasterCatalogue);
+            }
+      }
+      return out;
+};
 
+/**
+ * Multi-candidate lookup by barcode / UPC / EAN / GTIN / SKU / Part Number.
+ * Preserves leading zeros and returns exact vs conflicting multiple candidates.
+ */
+const findCandidatesByBarcode = async (
+      rawCode: string,
+      options: { includeExternal?: boolean } = {}
+): Promise<IBarcodeLookupResult> => {
+      const cleanCode = String(rawCode || '').trim();
+      if (!cleanCode) {
+            return {
+                  status: 'invalid_barcode',
+                  code: '',
+                  barcodeValid: false,
+                  validationReason: 'Barcode is required',
+                  candidates: [],
+                  item: null,
+                  message: 'Please enter or scan a barcode or model number',
+            };
+      }
+
+      const check = validateGtinCheckDigit(cleanCode);
       const codeVariants = normalizeBarcodeVariants(cleanCode);
+      const collected: Partial<IMasterCatalogue>[] = [];
 
       if (isDbConnected()) {
-            const item = await MasterCatalogue.findOne({
+            const dbItems = await MasterCatalogue.find({
                   $or: [
                         { barcode: { $in: codeVariants } },
                         { ean: { $in: codeVariants } },
@@ -35,16 +75,114 @@ const findByBarcode = async (code: string): Promise<IMasterCatalogue | null> => 
                         { gtin14: { $in: codeVariants } },
                         { sku: cleanCode },
                         { partNumber: cleanCode },
+                        { modelNumber: cleanCode },
                   ],
                   isActive: true,
-            }).lean();
-
-            if (item) return item;
+            })
+                  .limit(25)
+                  .lean();
+            collected.push(...dbItems);
       }
 
-      // Fallback to verified preloaded JSON catalogues so newly added datasets
-      // work immediately even before a manual DB re-seed.
-      return findLocalCatalogueByBarcode(cleanCode);
+      // Always check local verified JSON catalogues so any conflicting or newly added entries surface
+      collected.push(...findLocalCatalogueCandidatesByBarcode(cleanCode));
+
+      const candidates = deduplicateCandidates(collected);
+
+      if (candidates.length === 1) {
+            return {
+                  status: 'exact',
+                  code: cleanCode,
+                  barcodeValid: check.isNumericBarcode ? check.valid : true,
+                  format: check.format,
+                  candidates,
+                  item: candidates[0],
+            };
+      }
+
+      if (candidates.length > 1) {
+            return {
+                  status: 'multiple',
+                  code: cleanCode,
+                  barcodeValid: check.isNumericBarcode ? check.valid : true,
+                  format: check.format,
+                  candidates,
+                  item: candidates[0],
+                  message: `Found ${candidates.length} matching products for ${cleanCode}. Please select one.`,
+            };
+      }
+
+      // If numeric barcode failed GTIN check digit and had no catalogue match, report invalid barcode immediately
+      if (check.isNumericBarcode && !check.valid) {
+            return {
+                  status: 'invalid_barcode',
+                  code: cleanCode,
+                  barcodeValid: false,
+                  format: check.format,
+                  validationReason: check.reason,
+                  candidates: [],
+                  item: null,
+                  message: check.reason || 'Invalid barcode format or check digit',
+            };
+      }
+
+      // Optional configured external provider fallback for valid unseen barcodes
+      if (options.includeExternal && check.valid) {
+            try {
+                  // Lazy require to avoid circular import at module load time
+                  // eslint-disable-next-line @typescript-eslint/no-var-requires
+                  const barcodeService = require('../barcode/barcode.service').default;
+                  const externalRes = await barcodeService.lookupExternalByBarcode(cleanCode);
+                  if (externalRes) {
+                        const mappedExternal: IMasterCatalogue = {
+                              deviceName: externalRes.name || 'External Product',
+                              model: externalRes.name || 'External Product',
+                              brand: externalRes.brand || 'Unknown',
+                              category: externalRes.category || 'Accessory',
+                              storage: externalRes.size || undefined,
+                              colour: externalRes.color || undefined,
+                              barcode: externalRes.barcode || cleanCode,
+                              ean: cleanCode.length === 13 ? cleanCode : undefined,
+                              upc: cleanCode.length === 12 ? cleanCode : undefined,
+                              imageUrl: externalRes.image || externalRes.images?.[0] || undefined,
+                              sourceStatus: 'external-api',
+                              autoFillApproved: false,
+                              specs: externalRes.description ? { summary: externalRes.description } : undefined,
+                              isActive: true,
+                        };
+                        return {
+                              status: 'exact',
+                              code: cleanCode,
+                              barcodeValid: true,
+                              format: check.format,
+                              candidates: [mappedExternal],
+                              item: mappedExternal,
+                              externalMatch: externalRes,
+                              message: 'Matched via external barcode lookup',
+                        };
+                  }
+            } catch {
+                  // Fall through to not_found with clear fallback message
+            }
+      }
+
+      return {
+            status: 'not_found',
+            code: cleanCode,
+            barcodeValid: check.isNumericBarcode ? check.valid : true,
+            format: check.format,
+            candidates: [],
+            item: null,
+            message: 'No product found for this code. Search by model, scan again, or add a custom item manually.',
+      };
+};
+
+/**
+ * Fast indexed lookup by barcode (UPC / EAN / GTIN / SKU / Part Number)
+ */
+const findByBarcode = async (code: string): Promise<IMasterCatalogue | null> => {
+      const result = await findCandidatesByBarcode(code, { includeExternal: false });
+      return result.item || findLocalCatalogueByBarcode(code);
 };
 
 /**
@@ -56,6 +194,7 @@ const searchCatalogue = async (params: ICatalogueSearchParams): Promise<ICatalog
             query,
             brand,
             category,
+            subType,
             model,
             storage,
             colour,
@@ -66,65 +205,87 @@ const searchCatalogue = async (params: ICatalogueSearchParams): Promise<ICatalog
             sortOrder = 'asc',
       } = params;
 
-      const filter: FilterQuery<IMasterCatalogue> = { isActive: true };
-
-      if (brand) {
-            filter.brand = { $regex: new RegExp(`^${brand.trim()}$`, 'i') };
+      if (!isDbConnected()) {
+            return searchLocalCatalogue(params);
       }
 
-      if (category) {
-            filter.category = { $regex: new RegExp(`^${category.trim()}$`, 'i') };
+      const { categories, brandInclude, brandExclude, deviceKeywords } = resolvePurchaseCategoryFilter(
+            category,
+            subType
+      );
+      const filter: FilterQuery<IMasterCatalogue> = { isActive: true };
+      const andClauses: FilterQuery<IMasterCatalogue>[] = [];
+
+      if (brand) {
+            filter.brand = { $regex: new RegExp(`^${escapeRegExp(brand.trim())}$`, 'i') };
+      } else if (brandInclude) {
+            filter.brand = { $regex: new RegExp(`^${escapeRegExp(brandInclude)}$`, 'i') };
+      } else if (brandExclude) {
+            filter.brand = { $not: new RegExp(`^${escapeRegExp(brandExclude)}$`, 'i') };
+      }
+
+      if (categories.length === 1) {
+            filter.category = { $regex: new RegExp(`^${escapeRegExp(categories[0])}$`, 'i') };
+      } else if (categories.length > 1) {
+            filter.category = { $in: categories.map((c) => new RegExp(`^${escapeRegExp(c)}$`, 'i')) };
       }
 
       if (model) {
-            filter.model = { $regex: new RegExp(model.trim(), 'i') };
+            filter.model = { $regex: new RegExp(escapeRegExp(model.trim()), 'i') };
       }
 
       if (storage) {
-            filter.storage = { $regex: new RegExp(`^${storage.trim()}$`, 'i') };
+            filter.storage = { $regex: new RegExp(`^${escapeRegExp(storage.trim())}$`, 'i') };
       }
 
       if (colour) {
-            filter.colour = { $regex: new RegExp(`^${colour.trim()}$`, 'i') };
+            filter.colour = { $regex: new RegExp(`^${escapeRegExp(colour.trim())}$`, 'i') };
       }
 
       if (typeof autoFillApproved === 'boolean') {
             filter.autoFillApproved = autoFillApproved;
       }
 
+      if (deviceKeywords && deviceKeywords.length > 0) {
+            andClauses.push({
+                  $or: deviceKeywords.flatMap((kw) => [
+                        { deviceName: { $regex: escapeRegExp(kw), $options: 'i' } },
+                        { model: { $regex: escapeRegExp(kw), $options: 'i' } },
+                  ]),
+            });
+      }
+
       if (query && query.trim().length > 0) {
             const cleanQuery = query.trim();
             const words = cleanQuery.split(/\s+/).filter(Boolean);
 
-            // Match all tokens for flexible search: e.g. "iPhone 17 Pro 512"
-            if (words.length > 1) {
-                  filter.$and = words.map((word) => ({
+            for (const word of words) {
+                  const rx = escapeRegExp(word);
+                  andClauses.push({
                         $or: [
-                              { deviceName: { $regex: word, $options: 'i' } },
-                              { model: { $regex: word, $options: 'i' } },
-                              { partNumber: { $regex: word, $options: 'i' } },
-                              { modelNumber: { $regex: word, $options: 'i' } },
-                              { barcode: { $regex: word, $options: 'i' } },
+                              { deviceName: { $regex: rx, $options: 'i' } },
+                              { model: { $regex: rx, $options: 'i' } },
+                              { partNumber: { $regex: rx, $options: 'i' } },
+                              { modelNumber: { $regex: rx, $options: 'i' } },
+                              { sku: { $regex: rx, $options: 'i' } },
+                              { barcode: { $regex: rx, $options: 'i' } },
+                              { ean: cleanQuery },
+                              { upc: cleanQuery },
+                              { brand: { $regex: rx, $options: 'i' } },
                         ],
-                  }));
-            } else {
-                  filter.$or = [
-                        { deviceName: { $regex: cleanQuery, $options: 'i' } },
-                        { model: { $regex: cleanQuery, $options: 'i' } },
-                        { partNumber: { $regex: cleanQuery, $options: 'i' } },
-                        { modelNumber: { $regex: cleanQuery, $options: 'i' } },
-                        { barcode: cleanQuery },
-                        { upc: cleanQuery },
-                        { ean: cleanQuery },
-                  ];
+                  });
             }
+      }
+
+      if (andClauses.length > 0) {
+            filter.$and = andClauses;
       }
 
       const currentPage = Math.max(1, Number(page));
       const pageSize = Math.min(100, Math.max(1, Number(limit)));
       const skip = (currentPage - 1) * pageSize;
 
-      // Project lightweight fields only (Keep payload small per client instructions!)
+      // Project lightweight fields + specs needed for category auto-fill
       const projection = {
             deviceName: 1,
             model: 1,
@@ -137,22 +298,51 @@ const searchCatalogue = async (params: ICatalogueSearchParams): Promise<ICatalog
             glass: 1,
             modelNumber: 1,
             partNumber: 1,
+            partBase: 1,
             barcode: 1,
             upc: 1,
             ean: 1,
+            gtin14: 1,
             sku: 1,
             imageUrl: 1,
             autoFillApproved: 1,
             sourceStatus: 1,
+            specs: 1,
       };
+
+      // When a text query is present, fetch top matching batch and rank exact identifier/model matches first
+      const hasQuery = Boolean(query && query.trim().length > 0);
+      if (hasQuery && currentPage === 1) {
+            const [rawMatches, total] = await Promise.all([
+                  MasterCatalogue.find(filter, projection).limit(200).lean(),
+                  MasterCatalogue.countDocuments(filter),
+            ]);
+
+            if (total === 0) {
+                  const localResult = searchLocalCatalogue(params);
+                  if (localResult.pagination.total > 0) {
+                        return localResult;
+                  }
+            }
+
+            const ranked = rankCatalogueItems(rawMatches, query).slice(0, pageSize) as IMasterCatalogue[];
+            const totalPages = Math.ceil(total / pageSize);
+            return {
+                  results: ranked,
+                  pagination: {
+                        total,
+                        page: currentPage,
+                        limit: pageSize,
+                        totalPages,
+                        hasNextPage: currentPage < totalPages,
+                        hasPrevPage: false,
+                  },
+            };
+      }
 
       const sortOptions: Record<string, 1 | -1> = {
             [sortBy]: sortOrder === 'desc' ? -1 : 1,
       };
-
-      if (!isDbConnected()) {
-            return searchLocalCatalogue(params);
-      }
 
       const [results, total] = await Promise.all([
             MasterCatalogue.find(filter, projection).sort(sortOptions).skip(skip).limit(pageSize).lean(),
@@ -180,6 +370,35 @@ const searchCatalogue = async (params: ICatalogueSearchParams): Promise<ICatalog
             },
       };
 };
+
+/**
+ * Returns variant attribute choices for a model family (Screen 02 step 3)
+ */
+const getModelVariants = async (params: { model: string; brand?: string; category?: string }) => {
+      const searchRes = await searchCatalogue({
+            model: params.model,
+            brand: params.brand,
+            category: params.category,
+            limit: 100,
+            page: 1,
+      });
+
+      const variants = searchRes.results || [];
+      const storages = Array.from(new Set(variants.map((v) => v.storage).filter(Boolean) as string[]));
+      const colours = Array.from(new Set(variants.map((v) => v.colour).filter(Boolean) as string[]));
+      const connectivities = Array.from(new Set(variants.map((v) => v.connectivity).filter(Boolean) as string[]));
+
+      return {
+            model: params.model,
+            totalVariants: variants.length,
+            storages,
+            colours,
+            connectivities,
+            variants,
+      };
+};
+
+const escapeRegExp = (value: string): string => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
  * Retrieve single complete product variant details by Mongo ID
@@ -313,10 +532,13 @@ const getStats = async () => {
 
 export default {
       findByBarcode,
+      findCandidatesByBarcode,
       searchCatalogue,
+      getModelVariants,
       getById,
       saveVariant,
       bulkUpsert,
       getStats,
       normalizeBarcodeVariants,
+      validateGtinCheckDigit,
 };

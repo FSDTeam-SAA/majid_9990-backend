@@ -8,6 +8,8 @@ const customerSchema = new Schema<ICustomer>(
             email: { type: String, trim: true, lowercase: true },
             phone: { type: String, trim: true },
             address: { type: String, trim: true },
+            postcode: { type: String, trim: true },
+            storeCreditBalance: { type: Number, default: 0, min: 0 },
             shopkeeperId: { type: Schema.Types.ObjectId, ref: 'User' },
             shopId: { type: Schema.Types.ObjectId, ref: 'Shop', default: null },
             salesMethod: { type: String, trim: true },

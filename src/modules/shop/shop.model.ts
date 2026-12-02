@@ -136,6 +136,19 @@ const shopSchema = new Schema<IShop>(
         enforceGeofence: true,
       }),
     },
+    purchaseTerms: {
+      version: { type: String, trim: true, default: '2026-12-01' },
+      bullets: {
+        type: [String],
+        default: [
+          'They own the item and have the right to sell it',
+          'It is not stolen, financed or blocked',
+          'Accounts (iCloud / Google) are removed',
+        ],
+      },
+      fullTerms: { type: String, trim: true, default: '' },
+      updatedAt: { type: Date, default: null },
+    },
   },
   {
     timestamps: true,

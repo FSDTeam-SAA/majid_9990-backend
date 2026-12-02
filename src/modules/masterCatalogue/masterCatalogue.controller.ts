@@ -12,6 +12,7 @@ const searchCatalogue = catchAsync(async (req, res) => {
             query,
             brand,
             category,
+            subType,
             model,
             storage,
             colour,
@@ -26,6 +27,7 @@ const searchCatalogue = catchAsync(async (req, res) => {
             query: typeof query === 'string' ? query : undefined,
             brand: typeof brand === 'string' ? brand : undefined,
             category: typeof category === 'string' ? category : undefined,
+            subType: typeof subType === 'string' ? subType : undefined,
             model: typeof model === 'string' ? model : undefined,
             storage: typeof storage === 'string' ? storage : undefined,
             colour: typeof colour === 'string' ? colour : undefined,
@@ -150,9 +152,48 @@ const getStats = catchAsync(async (_req, res) => {
       });
 });
 
+/**
+ * Unified lookup with candidate disambiguation, GTIN check-digit validation, and optional external fallback
+ * GET /master-catalogue/lookup/:code?external=true
+ */
+const lookupByBarcode = catchAsync(async (req, res) => {
+      const { code } = req.params;
+      const includeExternal = req.query.external !== 'false';
+      const result = await masterCatalogueService.findCandidatesByBarcode(code as string, {
+            includeExternal,
+      });
+
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: result.message || `Lookup status: ${result.status}`,
+            data: result,
+      });
+});
+
+/**
+ * Variant choices for a model family
+ * GET /master-catalogue/variants?model=...&brand=...&category=...
+ */
+const getModelVariants = catchAsync(async (req, res) => {
+      const model = typeof req.query.model === 'string' ? req.query.model : '';
+      const brand = typeof req.query.brand === 'string' ? req.query.brand : undefined;
+      const category = typeof req.query.category === 'string' ? req.query.category : undefined;
+      const result = await masterCatalogueService.getModelVariants({ model, brand, category });
+
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: `Found ${result.totalVariants} variant(s)`,
+            data: result,
+      });
+});
+
 export default {
       searchCatalogue,
       findByBarcode,
+      lookupByBarcode,
+      getModelVariants,
       getById,
       saveVariant,
       bulkUpsert,

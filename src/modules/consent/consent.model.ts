@@ -19,6 +19,11 @@ const consentSchema = new Schema<IConsent>(
                   ref: 'Customer',
                   default: null,
             },
+            draftInvoiceId: {
+                  type: Schema.Types.ObjectId,
+                  ref: 'Invoice',
+                  default: null,
+            },
             reference: {
                   type: String,
                   required: true,
@@ -33,6 +38,10 @@ const consentSchema = new Schema<IConsent>(
             codeSalt: {
                   type: String,
                   required: true,
+            },
+            revealCodeEnc: {
+                  type: String,
+                  default: '',
             },
             secureToken: {
                   type: String,
@@ -61,6 +70,17 @@ const consentSchema = new Schema<IConsent>(
                   required: true,
                   trim: true,
             },
+            lineItemsSummary: [
+                  {
+                        name: { type: String, trim: true },
+                        variantSummary: { type: String, trim: true },
+                        condition: { type: String, trim: true },
+                        maskedIdentifier: { type: String, trim: true },
+                        quantity: { type: Number, default: 1 },
+                        unitCost: { type: Number, default: 0 },
+                        lineTotal: { type: Number, default: 0 },
+                  },
+            ],
             agreedValue: {
                   type: Number,
                   required: true,
@@ -78,12 +98,16 @@ const consentSchema = new Schema<IConsent>(
             },
             channel: {
                   type: String,
-                  enum: ['email', 'sms', 'copy'],
+                  enum: ['email', 'sms', 'both', 'copy'],
                   default: 'email',
+            },
+            deliveryStatus: {
+                  email: { type: String, enum: ['sent', 'failed', 'skipped'], default: 'skipped' },
+                  sms: { type: String, enum: ['queued', 'sent', 'failed', 'skipped'], default: 'skipped' },
             },
             status: {
                   type: String,
-                  enum: ['pending', 'verified', 'approved', 'declined', 'expired'],
+                  enum: ['pending', 'customer_accepted', 'verified', 'approved', 'declined', 'expired'],
                   default: 'pending',
                   index: true,
             },
@@ -94,6 +118,18 @@ const consentSchema = new Schema<IConsent>(
             expiresAt: {
                   type: Date,
                   required: true,
+            },
+            lastSentAt: {
+                  type: Date,
+                  default: null,
+            },
+            resendCooldownUntil: {
+                  type: Date,
+                  default: null,
+            },
+            customerAcceptedAt: {
+                  type: Date,
+                  default: null,
             },
             verifiedAt: {
                   type: Date,
@@ -109,12 +145,13 @@ const consentSchema = new Schema<IConsent>(
             },
             termsVersion: {
                   type: String,
-                  default: '2026-09-07',
+                  default: '2026-12-01',
             },
             termsSnapshot: {
                   quickTermsUrl: { type: String, default: '' },
                   fullTermsUrl: { type: String, default: '' },
                   termsVersion: { type: String, default: '' },
+                  bullets: { type: [String], default: [] },
                   privacyNoticeSummary: { type: String, default: '' },
                   confirmAge18: { type: Boolean, default: false },
                   confirmOwnership: { type: Boolean, default: false },

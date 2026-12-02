@@ -233,7 +233,63 @@ class OCRService {
       }
 
       /**
-       * Process one or two NID images and extract NID number
+       * Extract holder name, expiry date, and document type hint from OCR text
+       */
+      extractIdMetadataFromText(text: string): {
+            fullName: string | null;
+            expiryDate: string | null;
+            documentType: 'driving_licence' | 'passport' | 'national_id' | null;
+      } {
+            if (!text || !text.trim()) {
+                  return { fullName: null, expiryDate: null, documentType: null };
+            }
+
+            let documentType: 'driving_licence' | 'passport' | 'national_id' | null = null;
+            if (/driving\s+licen[cs]e|dvla|full\s+uk\s+licen/i.test(text) || /\b[A-Z]{5}\d{6}[A-Z0-9]{2}\d{3}\b/i.test(text)) {
+                  documentType = 'driving_licence';
+            } else if (/passport|P<[A-Z]{3}/i.test(text)) {
+                  documentType = 'passport';
+            } else if (/national\s*id|nid|identity\s*card/i.test(text)) {
+                  documentType = 'national_id';
+            }
+
+            let fullName: string | null = null;
+            // Passport MRZ P<GBR<SURNAME<<GIVEN<NAMES
+            const mrzMatch = text.match(/P<[A-Z]{3}([A-Z]+)<<([A-Z<]+)/);
+            if (mrzMatch) {
+                  const surname = mrzMatch[1].replace(/</g, ' ').trim();
+                  const given = mrzMatch[2].replace(/</g, ' ').replace(/\s+/g, ' ').trim();
+                  fullName = `${given} ${surname}`.trim();
+            }
+
+            // Labeled name field (e.g. "Name: James Carter", "Full Name: ...")
+            if (!fullName) {
+                  const nameMatch = text.match(/(?:Full\s*Name|Name|Holder|Surname\s*\/\s*Name)\s*[:.-]\s*([A-Za-z][A-Za-z\s'-]{2,50})/i);
+                  if (nameMatch?.[1]) {
+                        fullName = nameMatch[1].split(/\r?\n/)[0].trim();
+                  }
+            }
+
+            // UK Driving Licence numbered lines: 1. SURNAME / 2. GIVEN NAMES
+            if (!fullName && documentType === 'driving_licence') {
+                  const line1 = text.match(/(?:^|\n)\s*1\.?\s+([A-Z][A-Z\s'-]{1,30})/);
+                  const line2 = text.match(/(?:^|\n)\s*2\.?\s+([A-Z][A-Z\s'-]{1,30})/);
+                  if (line1?.[1] || line2?.[1]) {
+                        fullName = [line2?.[1]?.trim(), line1?.[1]?.trim()].filter(Boolean).join(' ');
+                  }
+            }
+
+            let expiryDate: string | null = null;
+            const expiryMatch = text.match(/(?:Exp(?:iry)?(?:\s*Date)?|Valid\s*(?:Until|Thru|To)|4b\.?)\s*[:.-]?\s*(\d{2}[./-]\d{2}[./-]\d{2,4}|\d{4}[./-]\d{2}[./-]\d{2})/i);
+            if (expiryMatch?.[1]) {
+                  expiryDate = expiryMatch[1].trim();
+            }
+
+            return { fullName, expiryDate, documentType };
+      }
+
+      /**
+       * Process one or two NID images and extract NID number + metadata
        */
       async processImagesForNID(frontPath?: string, backPath?: string): Promise<INIDResult> {
             const startTime = Date.now();
@@ -255,10 +311,22 @@ class OCRService {
                         nidNumber = await this.extractNIDWithAI(combinedText);
                   }
 
+                  const { fullName, expiryDate, documentType } = this.extractIdMetadataFromText(combinedText);
+                  const unreadableFields: string[] = [];
+                  if (!fullName) unreadableFields.push('name');
+                  if (!nidNumber) unreadableFields.push('idNumber');
+                  if (!expiryDate) unreadableFields.push('expiryDate');
+
                   return {
                         nidNumber,
+                        fullName,
+                        expiryDate,
+                        documentType,
+                        unreadableFields,
                         isValid: Boolean(nidNumber),
-                        message: nidNumber ? 'NID number extracted successfully' : 'No ID number detected in image. Please enter it manually.',
+                        message: nidNumber
+                              ? 'ID details extracted for staff review.'
+                              : 'No ID number detected in image. Please enter it manually.',
                         processingTime: Date.now() - startTime,
                   };
             } catch (error) {
