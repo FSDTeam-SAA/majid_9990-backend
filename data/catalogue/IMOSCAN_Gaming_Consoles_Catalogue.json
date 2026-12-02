@@ -1,0 +1,1426 @@
+{
+  "total": 54,
+  "rows": [
+    {
+      "deviceName": "PlayStation 5 Console 1TB - Two DualSense Wireless Controllers Bundle",
+      "model": "CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719022305",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "White / black",
+      "modelNumber": "CFI-2100 family",
+      "upc": "711719022305",
+      "ean": "0711719022305",
+      "gtin14": "00711719022305",
+      "sourceUrl": "https://www.argos.co.uk/product/9728802",
+      "sources": [
+        "https://www.argos.co.uk/product/9728802",
+        "https://www.playstation.com/en-gb/legal/compliance/productsecuritydisclosures/"
+      ],
+      "specs": {
+        "price": 548.99,
+        "currency": "GBP",
+        "retailPrice": 609.99,
+        "priceSource": "Retail reference",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 5 Digital Edition 825GB – Two DualSense Wireless Controllers Bundle",
+      "model": "CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719022626",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "825 GB SSD",
+      "colour": "White / black",
+      "modelNumber": "CFI-2100 family",
+      "upc": "711719022626",
+      "ean": "0711719022626",
+      "gtin14": "00711719022626",
+      "sourceUrl": "https://www.argos.co.uk/product/9618149",
+      "sources": [
+        "https://www.argos.co.uk/product/9618149",
+        "https://www.playstation.com/en-gb/legal/compliance/productsecuritydisclosures/"
+      ],
+      "specs": {
+        "price": 503.99,
+        "currency": "GBP",
+        "retailPrice": 559.99,
+        "priceSource": "Retail reference",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 5 Pro Console - 2 TB Digital Edition",
+      "model": "CFI-7100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719024408",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "2 TB SSD",
+      "colour": "White / black",
+      "modelNumber": "CFI-7100 family",
+      "upc": "711719024408",
+      "ean": "0711719024408",
+      "gtin14": "00711719024408",
+      "sourceUrl": "https://www.argos.co.uk/product/7797426",
+      "sources": [
+        "https://www.argos.co.uk/product/7797426",
+        "https://www.playstation.com/en-gb/legal/compliance/productsecuritydisclosures/"
+      ],
+      "specs": {
+        "price": 710.99,
+        "currency": "GBP",
+        "retailPrice": 789.99,
+        "priceSource": "Retail reference",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 5 Slim Digital Edition",
+      "model": "CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719020714",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "825 GB SSD",
+      "colour": "White / black",
+      "modelNumber": "CFI-2100 family",
+      "upc": "711719020714",
+      "ean": "0711719020714",
+      "gtin14": "00711719020714",
+      "sourceUrl": "https://www.argos.co.uk/product/7726851",
+      "sources": [
+        "https://www.argos.co.uk/product/7726851",
+        "https://www.playstation.com/en-gb/legal/compliance/productsecuritydisclosures/"
+      ],
+      "specs": {
+        "price": 467.99,
+        "currency": "GBP",
+        "retailPrice": 519.99,
+        "priceSource": "Retail reference",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 5 Slim Disc Edition",
+      "model": "CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719021230",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "White / black",
+      "modelNumber": "CFI-2100 family",
+      "upc": "711719021230",
+      "ean": "0711719021230",
+      "gtin14": "00711719021230",
+      "sourceUrl": "https://www.argos.co.uk/product/7726844",
+      "sources": [
+        "https://www.argos.co.uk/product/7726844",
+        "https://www.playstation.com/en-gb/legal/compliance/productsecuritydisclosures/",
+        "https://blog.playstation.com/2023/10/10/new-look-for-ps5-console-this-holiday-season/"
+      ],
+      "specs": {
+        "price": 431.99,
+        "currency": "GBP",
+        "retailPrice": 479.99,
+        "priceSource": "Launch price",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 5 Slim Console [Ghost Of Yotei Black Limited Edition]",
+      "model": "CFI-2000 / CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719023180",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Black",
+      "modelNumber": "CFI-2000 / CFI-2100 family",
+      "upc": "711719023180",
+      "ean": "0711719023180",
+      "gtin14": "00711719023180",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-5/playstation-5-slim-console-ghost-of-yotei-black-limited-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-5/playstation-5-slim-console-ghost-of-yotei-black-limited-edition",
+        "https://www.playstation.com/en-gb/support/hardware/manuals/"
+      ],
+      "specs": {
+        "price": 483.17,
+        "currency": "USD",
+        "retailPrice": 536.85,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation 5 Slim Digital Edition [DualSense Bundel]",
+      "model": "CFI-2000 / CFI-2100 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719022633",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "White / black",
+      "modelNumber": "CFI-2000 / CFI-2100 family",
+      "upc": "711719022633",
+      "ean": "0711719022633",
+      "gtin14": "00711719022633",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-5/playstation-5-slim-digital-edition-dualsense-bundel",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-5/playstation-5-slim-digital-edition-dualsense-bundel",
+        "https://www.playstation.com/en-gb/support/hardware/manuals/"
+      ],
+      "specs": {
+        "price": 302.0,
+        "currency": "USD",
+        "retailPrice": 335.55,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 5"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation 4 1TB System [Star Wars Battlefront Limited Edition]",
+      "model": "reference",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719865148",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB",
+      "modelNumber": "reference",
+      "upc": "711719865148",
+      "ean": "0711719865148",
+      "gtin14": "00711719865148",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-4/playstation-4-1tb-system-star-wars-battlefront-limited-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-4/playstation-4-1tb-system-star-wars-battlefront-limited-edition",
+        "https://www.playstation.com/en-gb/support/hardware/manuals/"
+      ],
+      "specs": {
+        "price": 248.46,
+        "currency": "USD",
+        "retailPrice": 276.07,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 4"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 4 Pro 1TB [Glacier White]",
+      "model": "PlayStation 4 Pro 1TB [Glacier White]",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719510215",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB",
+      "colour": "Glacier White",
+      "upc": "711719510215",
+      "ean": "0711719510215",
+      "gtin14": "00711719510215",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-4/playstation-4-pro-1tb-glacier-white",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-4/playstation-4-pro-1tb-glacier-white"
+      ],
+      "specs": {
+        "price": 169.78,
+        "currency": "USD",
+        "retailPrice": 188.64,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 4"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation 3 80GB Black",
+      "model": "Playstation 3 80GB Black",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719934257",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "80 GB HDD",
+      "colour": "Black",
+      "upc": "711719934257",
+      "ean": "0711719934257",
+      "gtin14": "00711719934257",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-80gb-black",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-80gb-black"
+      ],
+      "specs": {
+        "price": 60.97,
+        "currency": "USD",
+        "retailPrice": 67.74,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 3"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation 3 Slim System 120GB",
+      "model": "Playstation 3 Slim System 120GB",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719183143",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "120 GB HDD",
+      "upc": "711719183143",
+      "ean": "0711719183143",
+      "gtin14": "00711719183143",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-slim-system-120gb",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-slim-system-120gb"
+      ],
+      "specs": {
+        "price": 84.35,
+        "currency": "USD",
+        "retailPrice": 93.72,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 3"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 3 Super Slim 500GB Azurite Blue 2-Controller Bundle",
+      "model": "CECH-4000 family",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719287650",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "500 GB HDD",
+      "colour": "Blue",
+      "modelNumber": "CECH-4000 family",
+      "upc": "711719287650",
+      "ean": "0711719287650",
+      "gtin14": "00711719287650",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-super-slim-500gb-azurite-blue-2-controller-bundle",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-3/playstation-3-super-slim-500gb-azurite-blue-2-controller-bundle",
+        "https://www.videogameconsolelibrary.com/model-decoder/"
+      ],
+      "specs": {
+        "price": 287.58,
+        "currency": "USD",
+        "retailPrice": 319.53,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 3"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PlayStation 2 Satin Silver",
+      "model": "PlayStation 2 Satin Silver",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719770701",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "colour": "Silver",
+      "upc": "711719770701",
+      "ean": "0711719770701",
+      "gtin14": "00711719770701",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-2/playstation-2-satin-silver",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-2/playstation-2-satin-silver"
+      ],
+      "specs": {
+        "price": 141.43,
+        "currency": "USD",
+        "retailPrice": 157.14,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation 2 Slim System",
+      "model": "Playstation 2 Slim System",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719148715",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "upc": "711719148715",
+      "ean": "0711719148715",
+      "gtin14": "00711719148715",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-2/playstation-2-slim-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-2/playstation-2-slim-system"
+      ],
+      "specs": {
+        "price": 55.57,
+        "currency": "USD",
+        "retailPrice": 61.74,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation Classic Console",
+      "model": "Playstation Classic Console",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719999591",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "upc": "711719999591",
+      "ean": "0711719999591",
+      "gtin14": "00711719999591",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation/playstation-classic-console",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation/playstation-classic-console"
+      ],
+      "specs": {
+        "price": 93.9,
+        "currency": "USD",
+        "retailPrice": 104.33,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation / PS one / Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation System",
+      "model": "Playstation System",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719606109",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "upc": "711719606109",
+      "ean": "0711719606109",
+      "gtin14": "00711719606109",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation/playstation-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation/playstation-system"
+      ],
+      "specs": {
+        "price": 133.44,
+        "currency": "USD",
+        "retailPrice": 148.27,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation / PS one / Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PSOne Slim System",
+      "model": "PSOne Slim System",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719103301",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "upc": "711719103301",
+      "ean": "0711719103301",
+      "gtin14": "00711719103301",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation/psone-slim-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation/psone-slim-system"
+      ],
+      "specs": {
+        "price": 197.46,
+        "currency": "USD",
+        "retailPrice": 219.4,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation / PS one / Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Black PSP E1000",
+      "model": "Black PSP E1000",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719182184",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Black",
+      "upc": "711719182184",
+      "ean": "0711719182184",
+      "gtin14": "00711719182184",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-psp/black-psp-e1000",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-psp/black-psp-e1000"
+      ],
+      "specs": {
+        "price": 137.48,
+        "currency": "USD",
+        "retailPrice": 152.76,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation Portable"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "PSP 3004 Pearl White",
+      "model": "PSP 3004 Pearl White",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "711719122845",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Pearl White",
+      "upc": "711719122845",
+      "ean": "0711719122845",
+      "gtin14": "00711719122845",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-psp/psp-3004-pearl-white",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-psp/psp-3004-pearl-white"
+      ],
+      "specs": {
+        "price": 195.07,
+        "currency": "USD",
+        "retailPrice": 216.74,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation Portable"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Playstation TV",
+      "model": "Playstation TV",
+      "brand": "PlayStation",
+      "category": "Gaming Console",
+      "barcode": "0711719051831",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "upc": "711719051831",
+      "ean": "0711719051831",
+      "gtin14": "00711719051831",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-playstation-vita/playstation-tv",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-playstation-vita/playstation-tv"
+      ],
+      "specs": {
+        "price": 94.33,
+        "currency": "USD",
+        "retailPrice": 104.81,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "PlayStation Vita / TV"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "MICROSOFT XBOX Series S - 512 GB SSD",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "196388421428",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "512 GB SSD",
+      "modelNumber": "reference",
+      "upc": "196388421428",
+      "ean": "0196388421428",
+      "gtin14": "00196388421428",
+      "sourceUrl": "https://www.currys.co.uk/products/microsoft-xbox-series-s-512-gb-ssd-10205195.html",
+      "sources": [
+        "https://www.currys.co.uk/products/microsoft-xbox-series-s-512-gb-ssd-10205195.html",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/",
+        "https://news.sky.com/story/xbox-microsoft-reveals-release-date-and-price-of-new-consoles-12067432"
+      ],
+      "specs": {
+        "price": 224.1,
+        "currency": "GBP",
+        "retailPrice": 249.0,
+        "priceSource": "Launch price",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox Series S 1TB Console - White",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "196388363179",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "White",
+      "modelNumber": "reference",
+      "upc": "196388363179",
+      "ean": "0196388363179",
+      "gtin14": "00196388363179",
+      "sourceUrl": "https://www.argos.co.uk/product/1235953",
+      "sources": [
+        "https://www.argos.co.uk/product/1235953",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/"
+      ],
+      "specs": {
+        "price": 467.1,
+        "currency": "GBP",
+        "retailPrice": 519.0,
+        "priceSource": "Retail reference",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox Series S 512GB Digital Console",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "889842651379",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "512 GB SSD",
+      "modelNumber": "reference",
+      "upc": "889842651379",
+      "ean": "0889842651379",
+      "gtin14": "00889842651379",
+      "sourceUrl": "https://www.argos.co.uk/product/5812657",
+      "sources": [
+        "https://www.argos.co.uk/product/5812657",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/",
+        "https://news.sky.com/story/xbox-microsoft-reveals-release-date-and-price-of-new-consoles-12067432"
+      ],
+      "specs": {
+        "price": 224.1,
+        "currency": "GBP",
+        "retailPrice": 249.0,
+        "priceSource": "Launch price",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox Series X 1TB Console",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "889842640786",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "Black",
+      "modelNumber": "reference",
+      "upc": "889842640786",
+      "ean": "0889842640786",
+      "gtin14": "00889842640786",
+      "sourceUrl": "https://www.argos.co.uk/product/9539345",
+      "sources": [
+        "https://www.argos.co.uk/product/9539345",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/",
+        "https://news.sky.com/story/xbox-microsoft-reveals-release-date-and-price-of-new-consoles-12067432"
+      ],
+      "specs": {
+        "price": 404.1,
+        "currency": "GBP",
+        "retailPrice": 449.0,
+        "priceSource": "Launch price",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox Series X 1TB Digital Console - White",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "196388363889",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "White",
+      "modelNumber": "reference",
+      "upc": "196388363889",
+      "ean": "0196388363889",
+      "gtin14": "00196388363889",
+      "sourceUrl": "https://www.argos.co.uk/product/4164911",
+      "sources": [
+        "https://www.argos.co.uk/product/4164911",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/"
+      ],
+      "specs": {
+        "price": 557.1,
+        "currency": "GBP",
+        "retailPrice": 619.0,
+        "priceSource": "Retail reference",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox Series X 1TB Console",
+      "model": "Xbox Series X 1TB Console",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "889842640809",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB SSD",
+      "colour": "Black",
+      "upc": "889842640809",
+      "ean": "0889842640809",
+      "gtin14": "00889842640809",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-xbox-series-x/xbox-series-x-1tb-console",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-xbox-series-x/xbox-series-x-1tb-console",
+        "https://news.sky.com/story/xbox-microsoft-reveals-release-date-and-price-of-new-consoles-12067432"
+      ],
+      "specs": {
+        "price": 404.1,
+        "currency": "GBP",
+        "retailPrice": 449.0,
+        "priceSource": "Launch price",
+        "subCategory": "Xbox Series X and S"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox One 1TB Limited Edition Call Of Duty Advanced Warfare Console",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "0885370860191",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB",
+      "modelNumber": "reference",
+      "upc": "885370860191",
+      "ean": "0885370860191",
+      "gtin14": "00885370860191",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-1tb-limited-edition-call-of-duty-advanced-warfare-console",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-1tb-limited-edition-call-of-duty-advanced-warfare-console",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/"
+      ],
+      "specs": {
+        "price": 153.34,
+        "currency": "USD",
+        "retailPrice": 170.38,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Xbox One"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "XBox One 1TB Tomb Raider Edition",
+      "model": "XBox One 1TB Tomb Raider Edition",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "885370995022",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "1 TB",
+      "upc": "885370995022",
+      "ean": "0885370995022",
+      "gtin14": "00885370995022",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-1tb-tomb-raider-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-1tb-tomb-raider-edition"
+      ],
+      "specs": {
+        "price": 72.25,
+        "currency": "USD",
+        "retailPrice": 80.28,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Xbox One"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox One S 2TB: Launch Edition",
+      "model": "Xbox One S 2TB: Launch Edition",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "0889842098266",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "2 TB",
+      "upc": "889842098266",
+      "ean": "0889842098266",
+      "gtin14": "00889842098266",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-s-2tb-launch-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-xbox-one/xbox-one-s-2tb-launch-edition"
+      ],
+      "specs": {
+        "subCategory": "Xbox One"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox One - Assassin's Creed Unity Bundle - Game Console - 500 GB HDD - With Kinect",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "885370882650",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "500 GB HDD",
+      "modelNumber": "reference",
+      "upc": "885370882650",
+      "ean": "0885370882650",
+      "gtin14": "00885370882650",
+      "sourceUrl": "https://www.pricecharting.com/game/xbox-one/xbox-one-assassin%27s-creed-unity-bundle-game-console-500-gb-hdd-with-kinect",
+      "sources": [
+        "https://www.pricecharting.com/game/xbox-one/xbox-one-assassin%27s-creed-unity-bundle-game-console-500-gb-hdd-with-kinect",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/"
+      ],
+      "specs": {
+        "price": 135.0,
+        "currency": "USD",
+        "retailPrice": 150.0,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Xbox One"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Xbox One 500 GB White Console",
+      "model": "reference",
+      "brand": "Xbox",
+      "category": "Gaming Console",
+      "barcode": "603784209456",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "500 GB HDD",
+      "colour": "White",
+      "modelNumber": "reference",
+      "upc": "603784209456",
+      "ean": "0603784209456",
+      "gtin14": "00603784209456",
+      "sourceUrl": "https://www.pricecharting.com/game/xbox-one/xbox-one-500-gb-white-console",
+      "sources": [
+        "https://www.pricecharting.com/game/xbox-one/xbox-one-500-gb-white-console",
+        "https://efficientgaming.info/eu-voluntary-agreement/compliance/"
+      ],
+      "specs": {
+        "price": 134.81,
+        "currency": "USD",
+        "retailPrice": 149.79,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Xbox One"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch 2 + Mario Kart World (original pack)",
+      "model": "Nintendo Switch 2 + Mario Kart World (original pack)",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496321536",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "256 GB",
+      "colour": "Black",
+      "upc": "045496321536",
+      "ean": "0045496321536",
+      "gtin14": "00045496321536",
+      "sourceUrl": "https://www.centresoft.co.uk/products/view/productid/54248/nintendo-switch-2-hardware-mario-kart-world",
+      "sources": [
+        "https://www.centresoft.co.uk/products/view/productid/54248/nintendo-switch-2-hardware-mario-kart-world",
+        "https://www.pricecharting.com/game/pal-nintendo-switch-2/nintendo-switch-2-console-mario-kart-world-bundle",
+        "https://www.theguardian.com/games/2025/apr/02/nintendo-reveals-switch-2-console-due-to-launch-on-5-june"
+      ],
+      "specs": {
+        "price": 386.99,
+        "currency": "GBP",
+        "retailPrice": 429.99,
+        "priceSource": "Launch price",
+        "subCategory": "Nintendo Switch 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch 2 + Pokémon Pokopia",
+      "model": "Nintendo Switch 2 + Pokémon Pokopia",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496337452",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "256 GB",
+      "colour": "Black",
+      "upc": "045496337452",
+      "ean": "0045496337452",
+      "gtin14": "00045496337452",
+      "sourceUrl": "https://www.centresoft.co.uk/products/view/productid/57034/nintendo-switch-2-hardware-pok-mon-pokopia",
+      "sources": [
+        "https://www.centresoft.co.uk/products/view/productid/57034/nintendo-switch-2-hardware-pok-mon-pokopia",
+        "https://www.argos.co.uk/product/9633416"
+      ],
+      "specs": {
+        "price": 409.49,
+        "currency": "GBP",
+        "retailPrice": 454.99,
+        "priceSource": "Retail reference",
+        "subCategory": "Nintendo Switch 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch 2 Console - Black",
+      "model": "Nintendo Switch 2 Console - Black",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496321451",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "256 GB",
+      "colour": "Black",
+      "upc": "045496321451",
+      "ean": "0045496321451",
+      "gtin14": "00045496321451",
+      "sourceUrl": "https://www.argos.co.uk/product/7624867",
+      "sources": [
+        "https://www.argos.co.uk/product/7624867",
+        "https://www.theguardian.com/games/2025/apr/02/nintendo-reveals-switch-2-console-due-to-launch-on-5-june"
+      ],
+      "specs": {
+        "price": 356.39,
+        "currency": "GBP",
+        "retailPrice": 395.99,
+        "priceSource": "Launch price",
+        "subCategory": "Nintendo Switch 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch 2 Zelda 40th Anniversary Edition Console",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496337292",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "256 GB",
+      "modelNumber": "reference",
+      "upc": "045496337292",
+      "ean": "0045496337292",
+      "gtin14": "00045496337292",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-switch-2/nintendo-switch-2-zelda-40th-anniversary-edition-console",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-switch-2/nintendo-switch-2-zelda-40th-anniversary-edition-console",
+        "https://en-americas-support.nintendo.com/app/answers/detail/a_id/58879"
+      ],
+      "specs": {
+        "price": 628.9,
+        "currency": "USD",
+        "retailPrice": 698.78,
+        "priceSource": "Loose resale reference US",
+        "subCategory": "Nintendo Switch 2"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch Lite Hyrule Edition",
+      "model": "Nintendo Switch Lite Hyrule Edition",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496453893",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "32 GB",
+      "upc": "045496453893",
+      "ean": "0045496453893",
+      "gtin14": "00045496453893",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-lite-hyrule-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-lite-hyrule-edition"
+      ],
+      "specs": {
+        "price": 167.36,
+        "currency": "USD",
+        "retailPrice": 185.96,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo Switch / OLED / Lite"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch OLED With Blue And Red Joy-Con",
+      "model": "Nintendo Switch OLED With Blue And Red Joy-Con",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496453466",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "64 GB",
+      "colour": "Blue / Red",
+      "upc": "045496453466",
+      "ean": "0045496453466",
+      "gtin14": "00045496453466",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-oled-with-blue-and-red-joy-con",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-oled-with-blue-and-red-joy-con",
+        "https://www.nintendo.com/en-gb/News/2021/September/Pre-order-Nintendo-Switch-OLED-Model-now-on-Nintendo-Store--2040089.html"
+      ],
+      "specs": {
+        "price": 278.99,
+        "currency": "GBP",
+        "retailPrice": 309.99,
+        "priceSource": "Launch price",
+        "subCategory": "Nintendo Switch / OLED / Lite"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch OLED With White Joy-Con",
+      "model": "Nintendo Switch OLED With White Joy-Con",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496453435",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "64 GB",
+      "colour": "White",
+      "upc": "045496453435",
+      "ean": "0045496453435",
+      "gtin14": "00045496453435",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-oled-with-white-joy-con",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-oled-with-white-joy-con",
+        "https://www.nintendo.com/en-gb/News/2021/September/Pre-order-Nintendo-Switch-OLED-Model-now-on-Nintendo-Store--2040089.html"
+      ],
+      "specs": {
+        "price": 278.99,
+        "currency": "GBP",
+        "retailPrice": 309.99,
+        "priceSource": "Launch price",
+        "subCategory": "Nintendo Switch / OLED / Lite"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Switch with Blue and Red Joy-con",
+      "model": "Nintendo Switch with Blue and Red Joy-con",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496452629",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "32 GB",
+      "colour": "Blue / Red",
+      "upc": "045496452629",
+      "ean": "0045496452629",
+      "gtin14": "00045496452629",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-with-blue-and-red-joy-con",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-switch/nintendo-switch-with-blue-and-red-joy-con"
+      ],
+      "specs": {
+        "price": 227.36,
+        "currency": "USD",
+        "retailPrice": 252.62,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo Switch / OLED / Lite"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Orion UpSwitch",
+      "model": "Orion UpSwitch",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "850031209008",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "32 GB",
+      "upc": "850031209008",
+      "ean": "0850031209008",
+      "gtin14": "00850031209008",
+      "sourceUrl": "https://www.pricecharting.com/game/nintendo-switch/orion-upswitch",
+      "sources": [
+        "https://www.pricecharting.com/game/nintendo-switch/orion-upswitch"
+      ],
+      "specs": {
+        "price": 68.31,
+        "currency": "USD",
+        "retailPrice": 75.9,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo Switch / OLED / Lite"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo 3DS Club Nintendo: Mario",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496493479",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "modelNumber": "reference",
+      "upc": "045496493479",
+      "ean": "0045496493479",
+      "gtin14": "00045496493479",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-3ds/nintendo-3ds-club-nintendo-mario",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-3ds/nintendo-3ds-club-nintendo-mario",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 982.19,
+        "currency": "USD",
+        "retailPrice": 1091.32,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo 3DS and 2DS"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Blue Nintendo DSi",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496443825",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Blue",
+      "modelNumber": "reference",
+      "upc": "045496443825",
+      "ean": "0045496443825",
+      "gtin14": "00045496443825",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/blue-nintendo-dsi",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/blue-nintendo-dsi",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 62.78,
+        "currency": "USD",
+        "retailPrice": 69.75,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo DS Lite [Green]",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496443030",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Green",
+      "modelNumber": "reference",
+      "upc": "045496443030",
+      "ean": "0045496443030",
+      "gtin14": "00045496443030",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/nintendo-ds-lite-green",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/nintendo-ds-lite-green",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 77.07,
+        "currency": "USD",
+        "retailPrice": 85.63,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo DSi XL 25th Anniversary Edition",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496444440",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "modelNumber": "reference",
+      "upc": "045496444440",
+      "ean": "0045496444440",
+      "gtin14": "00045496444440",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/nintendo-dsi-xl-25th-anniversary-edition",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/nintendo-dsi-xl-25th-anniversary-edition",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 253.35,
+        "currency": "USD",
+        "retailPrice": 281.5,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Red Nintendo DSi",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496443757",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Red",
+      "modelNumber": "reference",
+      "upc": "045496443757",
+      "ean": "0045496443757",
+      "gtin14": "00045496443757",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/red-nintendo-dsi",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/red-nintendo-dsi",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Silver Nintendo DS System",
+      "model": "Silver Nintendo DS System",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496442033",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "Silver",
+      "upc": "045496442033",
+      "ean": "0045496442033",
+      "gtin14": "00045496442033",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/silver-nintendo-ds-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/silver-nintendo-ds-system"
+      ],
+      "specs": {
+        "price": 51.29,
+        "currency": "USD",
+        "retailPrice": 56.99,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "White Nintendo DSi System",
+      "model": "White Nintendo DSi System",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496443566",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "colour": "White",
+      "upc": "045496443566",
+      "ean": "0045496443566",
+      "gtin14": "00045496443566",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nintendo-ds/white-nintendo-dsi-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nintendo-ds/white-nintendo-dsi-system"
+      ],
+      "specs": {
+        "price": 79.46,
+        "currency": "USD",
+        "retailPrice": 88.29,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Nintendo DS and DSi"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Wii U Console Basic White 8GB",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "651208106157",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "8 GB",
+      "colour": "White",
+      "modelNumber": "reference",
+      "upc": "651208106157",
+      "ean": "0651208106157",
+      "gtin14": "00651208106157",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-wii-u/wii-u-console-basic-white-8gb",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-wii-u/wii-u-console-basic-white-8gb",
+        "https://www.nintendo.com/eu/media/downloads/support_1/wii_u_3/WiiU_HealthAndSafetyInformation_EN.pdf"
+      ],
+      "specs": {
+        "price": 88.32,
+        "currency": "USD",
+        "retailPrice": 98.13,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Wii U"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Black Gamecube System",
+      "model": "Black Gamecube System",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496370039",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "colour": "Black",
+      "upc": "045496370039",
+      "ean": "0045496370039",
+      "gtin14": "00045496370039",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-gamecube/black-gamecube-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-gamecube/black-gamecube-system"
+      ],
+      "specs": {
+        "price": 112.19,
+        "currency": "USD",
+        "retailPrice": 124.65,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "GameCube"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Super Nintendo Pack Carlos Sainz",
+      "model": "Super Nintendo Pack Carlos Sainz",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496310288",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "upc": "045496310288",
+      "ean": "0045496310288",
+      "gtin14": "00045496310288",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-super-nintendo/super-nintendo-pack-carlos-sainz",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-super-nintendo/super-nintendo-pack-carlos-sainz"
+      ],
+      "specs": {
+        "subCategory": "Super Nintendo / Classic Mini"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Classic Mini: Nintendo Entertainment System",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "045496343316",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "modelNumber": "reference",
+      "upc": "045496343316",
+      "ean": "0045496343316",
+      "gtin14": "00045496343316",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nes/nintendo-classic-mini-nintendo-entertainment-system",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nes/nintendo-classic-mini-nintendo-entertainment-system",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 75.75,
+        "currency": "USD",
+        "retailPrice": 84.17,
+        "priceSource": "Loose resale reference US",
+        "subCategory": "NES / NES Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Nintendo Entertainment System [Action Set]",
+      "model": "NES-001 family",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0700175887597",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "modelNumber": "NES-001 family",
+      "upc": "700175887597",
+      "ean": "0700175887597",
+      "gtin14": "00700175887597",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-nes/nintendo-entertainment-system-action-set",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-nes/nintendo-entertainment-system-action-set",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 291.5,
+        "currency": "USD",
+        "retailPrice": 323.89,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "NES / NES Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Hyperkin RetroN 5",
+      "model": "Hyperkin RetroN 5",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "813048014331",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "upc": "813048014331",
+      "ean": "0813048014331",
+      "gtin14": "00813048014331",
+      "sourceUrl": "https://www.pricecharting.com/game/nes/hyperkin-retron-5",
+      "sources": [
+        "https://www.pricecharting.com/game/nes/hyperkin-retron-5"
+      ],
+      "specs": {
+        "price": 152.99,
+        "currency": "USD",
+        "retailPrice": 169.99,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "NES / NES Classic"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    },
+    {
+      "deviceName": "Game Boy Pocket Pink",
+      "model": "reference",
+      "brand": "Nintendo",
+      "category": "Gaming Console",
+      "barcode": "0045496710293",
+      "sourceStatus": "preloaded",
+      "autoFillApproved": true,
+      "storage": "No built-in user storage",
+      "colour": "Pink",
+      "modelNumber": "reference",
+      "upc": "045496710293",
+      "ean": "0045496710293",
+      "gtin14": "00045496710293",
+      "sourceUrl": "https://www.pricecharting.com/game/pal-gameboy/game-boy-pocket-pink",
+      "sources": [
+        "https://www.pricecharting.com/game/pal-gameboy/game-boy-pocket-pink",
+        "https://consolemods.org/wiki/AV%3ANintendo_Model_Prefixes"
+      ],
+      "specs": {
+        "price": 255.9,
+        "currency": "USD",
+        "retailPrice": 284.33,
+        "priceSource": "Boxed resale reference US",
+        "subCategory": "Game Boy / Pocket / Light"
+      },
+      "market": "UK Gaming Console Catalogue (29 Nov 2026)"
+    }
+  ]
+}

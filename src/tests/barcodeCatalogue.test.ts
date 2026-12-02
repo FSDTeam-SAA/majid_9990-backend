@@ -19,11 +19,11 @@ const run = async () => {
       const eanNonZeroVariants = normalizeBarcodeVariants('8806086510011');
       assert(eanNonZeroVariants.includes('08806086510011'), 'non-zero EAN-13 should expand to GTIN-14');
 
-      // 2. Verify all extracted structured datasets load with Android, Laptop/PC, Mac, GPU, Console, Home, Beats
+      // 2. Verify all extracted structured datasets load with Android, Laptop/PC, Mac, GPU, Console, Home, Beats, and Dec 2 catalogues
       const structured = loadStructuredCatalogueItems();
       assert(
-            structured.length >= 8000,
-            `Expected at least 8000 structured records across Watch/Audio/Android/Mac/Laptop/PC/GPU/Console/Home, got ${structured.length}`
+            structured.length >= 17000,
+            `Expected at least 17000 structured records across all preloaded catalogues, got ${structured.length}`
       );
 
       // 3. Spot-check real barcodes from every newly added catalogue category
@@ -43,6 +43,16 @@ const run = async () => {
             { code: '840136805854', brand: 'Sonos', category: 'Audio' }, // Sonos Era 100 via UPC-A
             { code: '8717755779632', brand: 'Sonos', category: 'Audio' }, // Sonos Era 100 via distinct EAN-13
             { code: '6942886102673', brand: 'Vaporesso', category: 'Vape' }, // UK Vape
+            // Dec 2 catalogues (datas 2-12-26)
+            { code: '0840414620858', brand: 'Amazon', category: 'Tablet' }, // Android Tablets
+            { code: '6941565989949', brand: 'DJI', category: 'Drone' }, // DJI Air 3S
+            { code: '711719022305', brand: 'PlayStation', category: 'Gaming Console' }, // Gaming Consoles (PS5 bundle)
+            { code: '0622356295208', brand: 'Shark', category: 'Home Appliances' }, // Shark Vacuum
+            { code: '5025155140383', brand: 'Dyson', category: 'Health & Beauty' }, // Dyson Styling Brush
+            { code: '0753759350949', brand: 'Garmin', category: 'Smartwatch' }, // Garmin fenix 8 Pro
+            { code: '8806099034337', brand: 'Samsung', category: 'TV' }, // Samsung 43" The Frame TV
+            { code: '198158408554', brand: 'Lenovo', category: 'Laptop' }, // Windows Laptops
+            { code: '5397321030652', brand: 'Alienware', category: 'Monitor' }, // Gaming/Office Monitors
       ];
 
       for (const sample of samples) {

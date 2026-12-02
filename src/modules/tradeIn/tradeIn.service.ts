@@ -42,7 +42,7 @@ const EXACT_ONLY_TOKENS = new Set([
       'pro', 'air', 'max', 'mini', 'plus', 'duo', 'neo', 'red', 'one', 'se', 'fe', 'xr', 'xs', 'tab',
 ]);
 
-const BRAND_PREFIX_RE = /^(apple|samsung|sony|microsoft|nintendo)\s+/i;
+const BRAND_PREFIX_RE = /^(apple|samsung|sony|microsoft|nintendo|google|fitbit|whoop|xiaomi|garmin|huawei)\s+/i;
 
 const tokenizeField = (text: string): string[] => {
       const cleaned = text.toLowerCase().replace(/\(product\)/g, ' ');

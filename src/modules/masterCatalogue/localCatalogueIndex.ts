@@ -18,6 +18,14 @@ const STRUCTURED_CATALOGUE_FILES = [
       'IMOSCAN_Seven_Brand_UK_Audio_Catalogue.json',
       'IMOSCAN_Sonos_Audio_Catalogue.json',
       'IMOSCAN_UK_Vape_Catalogue.json',
+      'IMOSCAN_Android_Tablets_Catalogue.json',
+      'IMOSCAN_DJI_Catalogue.json',
+      'IMOSCAN_Gaming_Consoles_Catalogue.json',
+      'IMOSCAN_Shark_Dyson_Catalogue.json',
+      'IMOSCAN_Smartwatches_Catalogue.json',
+      'IMOSCAN_TVs_Catalogue.json',
+      'IMOSCAN_Windows_Laptops_Catalogue.json',
+      'IMOSCAN_Monitors_2010_2026_Catalogue.json',
 ];
 
 let cachedItems: Partial<IMasterCatalogue>[] | null = null;

@@ -6,7 +6,7 @@ import { Inventory } from '../inventory.model';
 import { uploadToCloudinary, deleteFromCloudinary } from '../../../utils/cloudinary';
 import { buildShopScopeFilter, ensureDefaultShop } from '../../shop/shop.utils';
 
-export const DEFAULT_15_CATEGORIES = [
+export const DEFAULT_CATEGORIES = [
       { key: 'accessories', name: 'Accessories', order: 1, image: '/images/categories/accessories.png' },
       { key: 'windows-laptops', name: 'Windows Laptops', order: 2, image: '/images/categories/windows-laptops.png' },
       { key: 'macbooks', name: 'MacBooks', order: 3, image: '/images/categories/macbooks.png' },
@@ -20,8 +20,9 @@ export const DEFAULT_15_CATEGORIES = [
       { key: 'cameras', name: 'Cameras', order: 11, image: '/images/categories/cameras.png' },
       { key: 'drones', name: 'Drones', order: 12, image: '/images/categories/drones.png' },
       { key: 'health-beauty', name: 'Health & Beauty', order: 13, image: '/images/categories/health-beauty.png' },
-      { key: 'speakers', name: 'Speakers', order: 14, image: '/images/categories/speakers.png' },
-      { key: 'care', name: 'Care', order: 15, image: '/images/categories/care.png' },
+      { key: 'home-appliances', name: 'Home Appliances', order: 14, image: '/images/categories/home-appliances.png' },
+      { key: 'speakers', name: 'Speakers', order: 15, image: '/images/categories/speakers.png' },
+      { key: 'care', name: 'Care', order: 16, image: '/images/categories/care.png' },
 ];
 
 class CategoryService {
@@ -37,14 +38,21 @@ class CategoryService {
             const filter = await buildShopScopeFilter(ownerId, shopId, 'shopkeeperId', 'shopId');
 
             const existingCategories = await Category.find(filter);
-            const existingNames = new Set(existingCategories.map((c) => c.name.trim().toLowerCase()));
-            const existingKeys = new Set(existingCategories.map((c) => (c.key || '').trim().toLowerCase()));
+            const existingByName = new Map(existingCategories.map((c) => [c.name.trim().toLowerCase(), c]));
+            const existingByKey = new Map(
+                  existingCategories
+                        .filter((c) => c.key)
+                        .map((c) => [c.key!.trim().toLowerCase(), c])
+            );
 
             const toCreate = [];
-            for (const def of DEFAULT_15_CATEGORIES) {
-                  const matchName = existingNames.has(def.name.toLowerCase());
-                  const matchKey = existingKeys.has(def.key.toLowerCase());
-                  if (!matchName && !matchKey) {
+            const orderUpdates: Array<Promise<any>> = [];
+
+            for (const def of DEFAULT_CATEGORIES) {
+                  const existing =
+                        existingByKey.get(def.key.toLowerCase()) ||
+                        existingByName.get(def.name.toLowerCase());
+                  if (!existing) {
                         toCreate.push({
                               name: def.name,
                               key: def.key,
@@ -58,7 +66,15 @@ class CategoryService {
                               isHidden: false,
                               order: def.order,
                         });
+                  } else if (existing.isDefault && existing.order !== def.order) {
+                        orderUpdates.push(
+                              Category.updateOne({ _id: existing._id }, { $set: { order: def.order } })
+                        );
                   }
+            }
+
+            if (orderUpdates.length > 0) {
+                  await Promise.all(orderUpdates);
             }
 
             if (toCreate.length > 0) {
@@ -388,7 +404,7 @@ class CategoryService {
                   throw new AppError('Category not found', 404);
             }
 
-            const matchedDef = DEFAULT_15_CATEGORIES.find(
+            const matchedDef = DEFAULT_CATEGORIES.find(
                   (d) => d.key === category.key || d.name.toLowerCase() === category.name.toLowerCase()
             );
 
