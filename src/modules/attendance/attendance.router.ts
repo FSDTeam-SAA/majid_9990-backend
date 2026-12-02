@@ -14,6 +14,7 @@ router.get('/verify-token', attendanceController.verifyToken);
 router.post('/verify-token', attendanceController.verifyToken);
 router.get('/staff-check', attendanceController.staffCheck);
 router.post('/staff-check', attendanceController.staffCheck);
+router.post('/verify-face', attendanceController.verifyFace);
 router.post('/clock', attendanceController.clockTap);
 
 // Staff Attendance History & Pay Breakdown (used by majid-website Staff Record)

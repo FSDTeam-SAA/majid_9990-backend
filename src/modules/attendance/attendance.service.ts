@@ -8,6 +8,11 @@ import { Rota } from '../rota/rota.model';
 import { Attendance, AttendanceSelfie, AttendanceException } from './attendance.model';
 import { TVerificationMethod } from './attendance.interface';
 import { getMondayOfWeek } from '../rota/rota.service';
+import {
+  collectReferencePhotos,
+  verifyFaceVerificationToken,
+  verifyStaffFaceMatch,
+} from './faceVerification.service';
 
 // Helper: Format Date to hh:mm AM/PM
 const formatClockTime = (date: Date): string => {
@@ -230,12 +235,14 @@ const checkStaff = async (staffIdInput: string, storeToken?: string) => {
     }
   }
 
+  const referencePhotos = collectReferencePhotos(staff as any);
   return {
     id: staff._id.toString(),
     staffId: staff.staffId || cleanId,
     fullName: `${staff.firstName} ${staff.lastName || ''}`.trim(),
-    photoUrl: (staff as any).referenceFaceUrl || staff.image?.url || '',
-    hasReferenceFace: Boolean((staff as any).referenceFaceUrl || staff.image?.url),
+    photoUrl: referencePhotos[0] || '',
+    referenceFaceUrls: referencePhotos,
+    hasReferenceFace: referencePhotos.length > 0,
     storeId: shop?._id.toString() || '',
     storeName: shop?.shopName || 'Romford Store',
     areaManager: shop?.areaManager?.name
@@ -274,6 +281,46 @@ const calculateDistanceMeters = (
   return Math.round(R * c);
 };
 
+const findStaffByIdentifier = async (staffIdInput: string) => {
+  const cleanId = staffIdInput.trim();
+  return User.findOne({
+    $or: [
+      { staffId: cleanId },
+      { idNumber: cleanId },
+      { email: cleanId.toLowerCase() },
+      ...(Types.ObjectId.isValid(cleanId) ? [{ _id: new Types.ObjectId(cleanId) }] : []),
+    ],
+  });
+};
+
+// Verify Live Captured Face 1:1 Against Registered Reference Face(s)
+const verifyFace = async (payload: {
+  staffId: string;
+  storeToken?: string;
+  capturedImage: string;
+}) => {
+  if (!payload.staffId || !payload.capturedImage) {
+    throw new AppError('Staff ID and captured face image are required', StatusCodes.BAD_REQUEST);
+  }
+
+  if (payload.storeToken && payload.storeToken !== 'default') {
+    const shop = await Shop.findOne({ nfcToken: payload.storeToken });
+    if (!shop) {
+      throw new AppError('Invalid or expired NFC store beacon token', StatusCodes.UNAUTHORIZED);
+    }
+  }
+
+  const staff = await findStaffByIdentifier(payload.staffId);
+  if (!staff) {
+    throw new AppError('Staff member not found', StatusCodes.NOT_FOUND);
+  }
+
+  return verifyStaffFaceMatch({
+    staff: staff as any,
+    capturedImage: payload.capturedImage,
+  });
+};
+
 // Process Clock In / Clock Out Tap
 const clockTap = async (payload: {
   staffId: string;
@@ -284,6 +331,7 @@ const clockTap = async (payload: {
   selfieUrl?: string;
   faceMatchScore?: number;
   livenessVerified?: boolean;
+  faceVerificationToken?: string;
   clientTimestamp?: string;
   location?: {
     latitude: number;
@@ -300,6 +348,7 @@ const clockTap = async (payload: {
     selfieUrl,
     faceMatchScore,
     livenessVerified,
+    faceVerificationToken,
   } = payload;
 
   if (!staffId || !storeToken || !type || !verificationMethod) {
@@ -392,17 +441,67 @@ const clockTap = async (payload: {
 
   // 2. Lookup Staff
   const cleanId = staffId.trim();
-  const staff = await User.findOne({
-    $or: [
-      { staffId: cleanId },
-      { idNumber: cleanId },
-      { email: cleanId.toLowerCase() },
-      ...(Types.ObjectId.isValid(cleanId) ? [{ _id: new Types.ObjectId(cleanId) }] : []),
-    ],
-  });
+  const staff = await findStaffByIdentifier(cleanId);
 
   if (!staff) {
     throw new AppError('Staff member not found', StatusCodes.NOT_FOUND);
+  }
+
+  const resolvedSelfieUrl =
+    selfieUrl ||
+    (selfieImage
+      ? selfieImage.startsWith('data:')
+        ? selfieImage
+        : `data:image/jpeg;base64,${selfieImage}`
+      : '');
+
+  // 2b. Strict Server-Side Face ID Biometric Enforcement
+  let verifiedFaceScore = faceMatchScore;
+  let verifiedLiveness = Boolean(livenessVerified);
+  const requiresBiometricFaceCheck =
+    verificationMethod === 'face_id' ||
+    Boolean(faceVerificationToken) ||
+    (verificationMethod === 'passkey' && (Boolean(resolvedSelfieUrl) || faceMatchScore !== undefined));
+
+  if (requiresBiometricFaceCheck) {
+    const enrolledPhotos = collectReferencePhotos(staff as any);
+    if (enrolledPhotos.length === 0) {
+      throw new AppError(
+        'Face ID verification rejected: No reference face has been enrolled for this staff member. Ask your manager to register their face first.',
+        StatusCodes.BAD_REQUEST
+      );
+    }
+
+    if (faceVerificationToken) {
+      const tokenCheck = verifyFaceVerificationToken({
+        token: faceVerificationToken,
+        expectedStaffIds: [staff._id.toString(), staff.staffId || '', cleanId],
+        capturedImage: resolvedSelfieUrl || undefined,
+      });
+      if (!tokenCheck.valid) {
+        throw new AppError(
+          tokenCheck.reason || 'Face verification proof is invalid or expired. Please scan your face again.',
+          StatusCodes.FORBIDDEN
+        );
+      }
+      verifiedFaceScore = tokenCheck.confidence;
+      verifiedLiveness = true;
+    } else if (resolvedSelfieUrl) {
+      const matchResult = await verifyStaffFaceMatch({
+        staff: staff as any,
+        capturedImage: resolvedSelfieUrl,
+      });
+      if (!matchResult.verified || !matchResult.samePerson) {
+        throw new AppError(matchResult.reason, StatusCodes.FORBIDDEN);
+      }
+      verifiedFaceScore = matchResult.confidence;
+      verifiedLiveness = true;
+    } else {
+      throw new AppError(
+        'Face ID clock-in denied: A live camera face scan is required.',
+        StatusCodes.BAD_REQUEST
+      );
+    }
   }
 
   const serverTime = new Date();
@@ -441,14 +540,6 @@ const clockTap = async (payload: {
   const selfieExpiresAt = isVisualCapture
     ? new Date(serverTime.getTime() + 24 * 60 * 60 * 1000)
     : undefined;
-
-  const resolvedSelfieUrl =
-    selfieUrl ||
-    (selfieImage
-      ? selfieImage.startsWith('data:')
-        ? selfieImage
-        : `data:image/jpeg;base64,${selfieImage}`
-      : '');
 
   // 5. Look up Rota Shift Schedule
   let scheduledStart = '09:00';
@@ -510,8 +601,8 @@ const clockTap = async (payload: {
           verifiedBy: verificationMethod,
           selfieUrl: resolvedSelfieUrl,
           selfieExpiresAt,
-          faceMatchScore: faceMatchScore ?? undefined,
-          livenessVerified: verificationMethod === 'face_id' ? true : Boolean(livenessVerified),
+          faceMatchScore: verifiedFaceScore ?? undefined,
+          livenessVerified: verifiedLiveness,
           location: locationData,
         },
         scheduledStart,
@@ -525,8 +616,8 @@ const clockTap = async (payload: {
         verifiedBy: verificationMethod,
         selfieUrl: resolvedSelfieUrl,
         selfieExpiresAt,
-        faceMatchScore: faceMatchScore ?? undefined,
-        livenessVerified: verificationMethod === 'face_id' ? true : Boolean(livenessVerified),
+        faceMatchScore: verifiedFaceScore ?? undefined,
+        livenessVerified: verifiedLiveness,
         location: locationData,
       };
       attendance.status = status;
@@ -603,8 +694,8 @@ const clockTap = async (payload: {
       verifiedBy: verificationMethod,
       selfieUrl: resolvedSelfieUrl,
       selfieExpiresAt,
-      faceMatchScore: faceMatchScore ?? undefined,
-      livenessVerified: verificationMethod === 'face_id' ? true : Boolean(livenessVerified),
+      faceMatchScore: verifiedFaceScore ?? undefined,
+      livenessVerified: verifiedLiveness,
       location: locationData,
     };
     attendance.actualHours = actualHours;
@@ -1309,6 +1400,7 @@ const approveEarlyLeave = async (user: any, payload: any) => {
 const attendanceService = {
   verifyStoreToken,
   checkStaff,
+  verifyFace,
   clockTap,
   getStaffAttendanceHistory,
   getShopAttendanceLogs,

@@ -314,6 +314,28 @@ const deleteUserFromDB = async (userId: string) => {
       return result;
 };
 
+const resolveUploadedFacePhoto = async (photoUrl: string): Promise<{ url: string; publicId: string }> => {
+      const trimmed = String(photoUrl || '').trim();
+      if (!trimmed) return { url: '', publicId: '' };
+      if (trimmed.startsWith('data:image')) {
+            try {
+                  const { v2: cloudinary } = await import('cloudinary');
+                  const uploadResult = await cloudinary.uploader.upload(trimmed, {
+                        folder: 'staff_reference_faces',
+                        resource_type: 'image',
+                  });
+                  return {
+                        url: uploadResult.secure_url,
+                        publicId: uploadResult.public_id,
+                  };
+            } catch {
+                  // Fall back to clean data URI when Cloudinary is unavailable locally
+                  return { url: trimmed, publicId: '' };
+            }
+      }
+      return { url: trimmed, publicId: '' };
+};
+
 const createStaff = async (payload: {
       firstName: string;
       lastName: string;
@@ -335,6 +357,7 @@ const createStaff = async (payload: {
       location?: string;
       postalCode?: string;
       referenceFaceUrl?: string;
+      referenceFaceUrls?: string[];
 }) => {
       const {
             firstName,
@@ -357,6 +380,7 @@ const createStaff = async (payload: {
             location,
             postalCode,
             referenceFaceUrl,
+            referenceFaceUrls,
       } = payload;
 
       if (!shopkeeperId) {
@@ -388,6 +412,18 @@ const createStaff = async (payload: {
             staffPin = await bcrypt.hash(pin, 10);
       }
 
+      const rawFaceInputs = [
+            ...(referenceFaceUrl ? [referenceFaceUrl] : []),
+            ...(Array.isArray(referenceFaceUrls) ? referenceFaceUrls : []),
+      ].filter((u) => typeof u === 'string' && u.trim().length > 0);
+
+      const resolvedFaces = await Promise.all(
+            Array.from(new Set(rawFaceInputs)).slice(0, 3).map((u) => resolveUploadedFacePhoto(u))
+      );
+      const validFaceUrls = resolvedFaces.map((f) => f.url).filter(Boolean);
+      const primaryFace = resolvedFaces.find((f) => Boolean(f.url));
+      const enrolledAt = validFaceUrls.length > 0 ? new Date() : undefined;
+
       const result = await User.create({
             firstName,
             lastName,
@@ -401,8 +437,17 @@ const createStaff = async (payload: {
             street,
             location,
             postalCode,
-            referenceFaceUrl: referenceFaceUrl || null,
-            referenceFaceEnrolledAt: referenceFaceUrl ? new Date() : undefined,
+            referenceFaceUrl: primaryFace?.url || null,
+            referenceFaceUrls: validFaceUrls,
+            referenceFaceEnrolledAt: enrolledAt,
+            ...(primaryFace?.url
+                  ? {
+                          image: {
+                                public_id: primaryFace.publicId || '',
+                                url: primaryFace.url,
+                          },
+                    }
+                  : {}),
             shopkeeperId: new Types.ObjectId(shopkeeperId),
             shopId: shopId && Types.ObjectId.isValid(shopId) ? new Types.ObjectId(shopId) : null,
             assignedShopId: shopId && Types.ObjectId.isValid(shopId) ? new Types.ObjectId(shopId) : null,
@@ -674,22 +719,9 @@ const updateStaffReferenceFace = async (staffId: string, file?: any, photoUrl?: 
                   publicId = uploadResult.public_id;
             }
       } else if (photoUrl) {
-            if (photoUrl.startsWith('data:image')) {
-                  try {
-                        const { v2: cloudinary } = await import('cloudinary');
-                        const uploadResult = await cloudinary.uploader.upload(photoUrl, {
-                              folder: 'staff_reference_faces',
-                              resource_type: 'image',
-                        });
-                        finalUrl = uploadResult.secure_url;
-                        publicId = uploadResult.public_id;
-                  } catch {
-                        // In case cloudinary upload fails in local environment, fall back to data URI
-                        finalUrl = photoUrl;
-                  }
-            } else {
-                  finalUrl = photoUrl;
-            }
+            const uploaded = await resolveUploadedFacePhoto(photoUrl);
+            finalUrl = uploaded.url;
+            publicId = uploaded.publicId;
       }
 
       if (!finalUrl) {
@@ -697,6 +729,13 @@ const updateStaffReferenceFace = async (staffId: string, file?: any, photoUrl?: 
       }
 
       staff.referenceFaceUrl = finalUrl;
+      const prevUrls = Array.isArray((staff as any).referenceFaceUrls)
+            ? ((staff as any).referenceFaceUrls as string[])
+            : [];
+      (staff as any).referenceFaceUrls = [
+            finalUrl,
+            ...prevUrls.filter((u) => u && u !== finalUrl),
+      ].slice(0, 3);
       staff.referenceFaceEnrolledAt = new Date();
       if (publicId) {
             staff.image = { public_id: publicId, url: finalUrl };

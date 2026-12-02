@@ -29,6 +29,17 @@ const staffCheck = catchAsync(async (req, res) => {
   });
 });
 
+const verifyFace = catchAsync(async (req, res) => {
+  const result = await attendanceService.verifyFace(req.body);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: result.verified ? 'Face verified successfully' : result.reason,
+    data: result,
+  });
+});
+
 const clockTap = catchAsync(async (req, res) => {
   const result = await attendanceService.clockTap(req.body);
 
@@ -120,6 +131,7 @@ const approveEarlyLeave = catchAsync(async (req, res) => {
 const attendanceController = {
   verifyToken,
   staffCheck,
+  verifyFace,
   clockTap,
   getStaffAttendance,
   getShopAttendanceLogs,

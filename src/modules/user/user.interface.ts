@@ -75,6 +75,7 @@ export interface IUser {
       usedLeaveHours?: number;
       bookedLeaveHours?: number;
       referenceFaceUrl?: string;
+      referenceFaceUrls?: string[];
       referenceFaceEnrolledAt?: Date;
       webAuthnCredentials?: {
             credentialId: string;

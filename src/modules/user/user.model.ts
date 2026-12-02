@@ -204,6 +204,10 @@ const userSchema = new Schema<IUser>(
                   type: String,
                   default: null,
             },
+            referenceFaceUrls: {
+                  type: [String],
+                  default: [],
+            },
             referenceFaceEnrolledAt: {
                   type: Date,
                   default: null,
