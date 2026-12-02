@@ -140,7 +140,7 @@ const createShop = async (user: any, payload: any) => {
     shopAddress,
     whatsappNumber: String(payload?.whatsappNumber ?? '').trim(),
     googleReviewPageUrl: String(payload?.googleReviewPageUrl ?? '').trim(),
-    currency: String(payload?.currency ?? '').trim().toUpperCase() || 'USD',
+    currency: String(payload?.currency ?? '').trim().toUpperCase() || 'GBP',
     isDefault: false,
     isActive: false,
   });
@@ -195,7 +195,7 @@ const updateShop = async (user: any, shopId: string, payload: any) => {
   }
 
   if (payload.currency !== undefined) {
-    updateData.currency = String(payload.currency).trim().toUpperCase() || 'USD';
+    updateData.currency = String(payload.currency).trim().toUpperCase() || 'GBP';
   }
 
   if (payload.taxEnabled !== undefined) {
@@ -452,7 +452,7 @@ const getShopPerformance = async (user: any, query: any) => {
 
     return {
       ...shop,
-      currency: shop.currency || user.currency || 'USD',
+      currency: shop.currency || user.currency || 'GBP',
       stats: {
         totalSales: stats.totalSales || 0,
         cashSales: stats.cashSales || 0,

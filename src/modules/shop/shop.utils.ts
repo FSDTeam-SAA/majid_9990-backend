@@ -48,7 +48,7 @@ export const ensureDefaultShop = async (shopkeeperId: Types.ObjectId | string): 
       shopAddress: String(user.shopAddress || '').trim(),
       whatsappNumber: String(user.whatsappNumber || '').trim(),
       googleReviewPageUrl: String(user.googleReviewPageUrl || '').trim(),
-      currency: user.currency || 'USD',
+      currency: user.currency || 'GBP',
       isDefault: true,
       isActive: true,
       activatedAt: new Date(),

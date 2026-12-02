@@ -41,9 +41,67 @@ const deduplicateCandidates = (items: Partial<IMasterCatalogue>[]): IMasterCatal
       return out;
 };
 
+const parseStorageSizeMb = (val: string): number => {
+      const m = String(val || '').match(/(\d+(?:\.\d+)?)\s*(TB|GB|MB)/i);
+      if (!m) return Number.MAX_SAFE_INTEGER;
+      const num = parseFloat(m[1]);
+      const unit = m[2].toUpperCase();
+      if (unit === 'TB') return num * 1024 * 1024;
+      if (unit === 'GB') return num * 1024;
+      return num;
+};
+
+export const buildStructuredSpecs = (item: Partial<IMasterCatalogue>): Record<string, string> => {
+      const specsObj = item.specs && typeof item.specs === 'object' ? item.specs : {};
+      const out: Record<string, string> = {};
+      const setIf = (label: string, val: unknown) => {
+            const str = String(val ?? '').trim();
+            if (str && !out[label]) out[label] = str;
+      };
+
+      setIf('Release Year', item.year || specsObj.releaseYear || specsObj.year);
+      setIf('Display', specsObj.display || specsObj.screen || specsObj.screenSize);
+      setIf('Chip', specsObj.chip || specsObj.chipset || specsObj.cpu || specsObj.processor);
+      setIf('Memory (Storage)', item.storage || specsObj.storage || specsObj.capacity);
+      setIf('RAM', specsObj.ram || specsObj.memory);
+      setIf('Rear Camera', specsObj.rearCamera || specsObj.camera || specsObj.mainCamera);
+      setIf('Front Camera', specsObj.frontCamera || specsObj.selfieCamera);
+      setIf(
+            'Connectivity',
+            item.connectivity || specsObj.connectivity || specsObj.network || specsObj.wireless
+      );
+      setIf('SIM', specsObj.sim);
+      setIf('GPU', specsObj.gpu);
+      setIf('Resolution', specsObj.resolution);
+      setIf('Refresh Rate', specsObj.refreshRate);
+      setIf('VRAM', specsObj.vram);
+      setIf('Case Size', specsObj.caseSize);
+      setIf('Colour', item.colour);
+      setIf('Model Number', item.modelNumber);
+      setIf('Part Number', item.partNumber);
+      setIf('UPC/EAN', item.ean || item.upc || item.barcode);
+      setIf('Dimensions', specsObj.dimensions);
+      setIf('Weight', specsObj.weight);
+
+      if (typeof specsObj.summary === 'string' && specsObj.summary.trim()) {
+            const parts = specsObj.summary.split('|').map((s: string) => s.trim()).filter(Boolean);
+            for (const p of parts) {
+                  if (/\bram\b/i.test(p)) setIf('RAM', p.replace(/\s*ram\b/i, '').trim());
+                  else if (/\d+\s*(gb|tb)\b/i.test(p) && !out['Memory (Storage)']) setIf('Memory (Storage)', p);
+                  else if (/(\d+(\.\d+)?["″]|oled|amoled|retina|lcd)/i.test(p)) setIf('Display', p);
+            }
+            if (!specsObj.display && !specsObj.cpu && !specsObj.ram) {
+                  setIf('Specs Summary', specsObj.summary.trim());
+            }
+      }
+
+      return out;
+};
+
 /**
  * Multi-candidate lookup by barcode / UPC / EAN / GTIN / SKU / Part Number.
- * Preserves leading zeros and returns exact vs conflicting multiple candidates.
+ * Preserves leading zeros and returns exact vs conflicting multiple candidates,
+ * plus sibling variations (colour thumbnails & memory options) for Scan Result UI.
  */
 const findCandidatesByBarcode = async (
       rawCode: string,
@@ -89,26 +147,61 @@ const findCandidatesByBarcode = async (
 
       const candidates = deduplicateCandidates(collected);
 
-      if (candidates.length === 1) {
-            return {
-                  status: 'exact',
-                  code: cleanCode,
-                  barcodeValid: check.isNumericBarcode ? check.valid : true,
-                  format: check.format,
-                  candidates,
-                  item: candidates[0],
-            };
-      }
+      if (candidates.length >= 1) {
+            const primary = candidates[0];
+            let variations: Array<{ colour: string; imageUrl?: string; barcode?: string; sampleItem?: IMasterCatalogue }> = [];
+            let memoryOptions: string[] = [];
+            let variantMatrix: IMasterCatalogue[] = candidates;
 
-      if (candidates.length > 1) {
+            if (primary?.model) {
+                  try {
+                        const fam = await getModelVariants({
+                              model: primary.model,
+                              brand: primary.brand,
+                              category: primary.category,
+                        });
+                        if (fam.variants.length > 0) {
+                              variantMatrix = fam.variants.slice(0, 60);
+                              variations = fam.variations;
+                              memoryOptions = fam.storages;
+                        }
+                  } catch {
+                        // Keep candidate-level data if sibling query fails
+                  }
+            }
+
+            if (variations.length === 0 && primary.colour) {
+                  variations = [
+                        {
+                              colour: primary.colour,
+                              imageUrl: primary.imageUrl,
+                              barcode: primary.ean || primary.upc || primary.barcode,
+                              sampleItem: primary,
+                        },
+                  ];
+            }
+            if (memoryOptions.length === 0 && primary.storage) {
+                  memoryOptions = [primary.storage];
+            }
+
+            const isPreloaded = String(primary.sourceStatus || 'preloaded') !== 'external-api';
             return {
-                  status: 'multiple',
+                  status: candidates.length === 1 ? 'exact' : 'multiple',
                   code: cleanCode,
                   barcodeValid: check.isNumericBarcode ? check.valid : true,
                   format: check.format,
                   candidates,
-                  item: candidates[0],
-                  message: `Found ${candidates.length} matching products for ${cleanCode}. Please select one.`,
+                  item: primary,
+                  variations,
+                  memoryOptions,
+                  variantMatrix,
+                  structuredSpecs: buildStructuredSpecs(primary),
+                  sourceLabel: isPreloaded ? 'IMOSCAN Product Catalog' : 'External Barcode Lookup',
+                  isPreloaded,
+                  message:
+                        candidates.length > 1
+                              ? `Found ${candidates.length} matching products for ${cleanCode}. Please select one.`
+                              : 'Match found in IMOSCAN Product Catalog',
             };
       }
 
@@ -157,8 +250,16 @@ const findCandidatesByBarcode = async (
                               format: check.format,
                               candidates: [mappedExternal],
                               item: mappedExternal,
+                              variations: mappedExternal.colour
+                                    ? [{ colour: mappedExternal.colour, imageUrl: mappedExternal.imageUrl, barcode: mappedExternal.barcode, sampleItem: mappedExternal }]
+                                    : [],
+                              memoryOptions: mappedExternal.storage ? [mappedExternal.storage] : [],
+                              variantMatrix: [mappedExternal],
+                              structuredSpecs: buildStructuredSpecs(mappedExternal),
+                              sourceLabel: 'External Barcode Lookup',
+                              isPreloaded: false,
                               externalMatch: externalRes,
-                              message: 'Matched via external barcode lookup',
+                              message: 'Match found via External Barcode Lookup',
                         };
                   }
             } catch {
@@ -372,7 +473,7 @@ const searchCatalogue = async (params: ICatalogueSearchParams): Promise<ICatalog
 };
 
 /**
- * Returns variant attribute choices for a model family (Screen 02 step 3)
+ * Returns variant attribute choices + colour variations with thumbnails for a model family
  */
 const getModelVariants = async (params: { model: string; brand?: string; category?: string }) => {
       const searchRes = await searchCatalogue({
@@ -384,9 +485,28 @@ const getModelVariants = async (params: { model: string; brand?: string; categor
       });
 
       const variants = searchRes.results || [];
-      const storages = Array.from(new Set(variants.map((v) => v.storage).filter(Boolean) as string[]));
+      const storages = Array.from(new Set(variants.map((v) => v.storage).filter(Boolean) as string[]))
+            .sort((a, b) => parseStorageSizeMb(a) - parseStorageSizeMb(b));
       const colours = Array.from(new Set(variants.map((v) => v.colour).filter(Boolean) as string[]));
       const connectivities = Array.from(new Set(variants.map((v) => v.connectivity).filter(Boolean) as string[]));
+
+      const colourMap = new Map<
+            string,
+            { colour: string; imageUrl?: string; barcode?: string; sampleItem: IMasterCatalogue }
+      >();
+      for (const v of variants) {
+            if (!v.colour) continue;
+            const key = v.colour.toLowerCase().trim();
+            const existing = colourMap.get(key);
+            if (!existing || (!existing.imageUrl && v.imageUrl)) {
+                  colourMap.set(key, {
+                        colour: v.colour,
+                        imageUrl: v.imageUrl,
+                        barcode: v.ean || v.upc || v.barcode,
+                        sampleItem: v,
+                  });
+            }
+      }
 
       return {
             model: params.model,
@@ -394,6 +514,7 @@ const getModelVariants = async (params: { model: string; brand?: string; categor
             storages,
             colours,
             connectivities,
+            variations: Array.from(colourMap.values()),
             variants,
       };
 };

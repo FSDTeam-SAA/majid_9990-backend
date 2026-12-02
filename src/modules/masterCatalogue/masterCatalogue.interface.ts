@@ -60,6 +60,13 @@ export interface ICatalogueSearchParams {
       sortOrder?: 'asc' | 'desc';
 }
 
+export interface IModelColorVariation {
+      colour: string;
+      imageUrl?: string;
+      barcode?: string;
+      sampleItem?: IMasterCatalogue;
+}
+
 export interface IBarcodeLookupResult {
       status: 'exact' | 'multiple' | 'not_found' | 'invalid_barcode';
       code: string;
@@ -68,6 +75,12 @@ export interface IBarcodeLookupResult {
       validationReason?: string;
       candidates: IMasterCatalogue[];
       item: IMasterCatalogue | null;
+      variations?: IModelColorVariation[];
+      memoryOptions?: string[];
+      variantMatrix?: IMasterCatalogue[];
+      structuredSpecs?: Record<string, string>;
+      sourceLabel?: string;
+      isPreloaded?: boolean;
       externalMatch?: Record<string, any> | null;
       message?: string;
 }

@@ -95,6 +95,23 @@ const run = async () => {
       const stats = getLocalCatalogueStats();
       assert(stats.totalItems > 10000, `Expected >10000 total indexed barcodes, got ${stats.totalItems}`);
 
+      // 6. Verify Scan Result payload (structuredSpecs, variations, memoryOptions, isPreloaded)
+      const lookupRes = await masterCatalogueService.findCandidatesByBarcode('0885909401468', {
+            includeExternal: false,
+      });
+      assert.strictEqual(lookupRes.status, 'exact', 'Expected exact match for preloaded MacBook EAN');
+      assert.strictEqual(lookupRes.isPreloaded, true, 'Preloaded catalogue match should set isPreloaded=true');
+      assert.strictEqual(lookupRes.sourceLabel, 'IMOSCAN Product Catalog');
+      assert(lookupRes.structuredSpecs && Object.keys(lookupRes.structuredSpecs).length > 0, 'Expected structuredSpecs on lookup');
+      assert(Array.isArray(lookupRes.variations), 'Expected variations array on lookup');
+      assert(Array.isArray(lookupRes.memoryOptions), 'Expected memoryOptions array on lookup');
+
+      const variantRes = await masterCatalogueService.getModelVariants({
+            model: lookupRes.item!.model,
+            brand: lookupRes.item!.brand,
+      });
+      assert(Array.isArray(variantRes.variations), 'Expected colour variations on getModelVariants');
+
       console.log(`PASS: barcodeCatalogue tests passed (${stats.totalItems} indexed items, ${stats.totalBrands} brands, ${stats.totalCategories} categories)`);
 };
 
