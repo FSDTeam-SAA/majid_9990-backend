@@ -30,7 +30,27 @@ const getDashboardChart = catchAsync(async (req, res) => {
       });
 });
 
+const getLiveActivity = catchAsync(async (req, res) => {
+      const category = (req.query.category as string) || 'all';
+      const limit = req.query.limit ? Number(req.query.limit) : 20;
+      const shopkeeperId = req.query.shopkeeperId as string | undefined;
+
+      const result = await dashboardService.getLiveActivity({
+            category,
+            limit,
+            shopkeeperId,
+      });
+
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: 'Dashboard live activity fetched successfully',
+            data: result,
+      });
+});
+
 export default {
       getDashboardStats,
       getDashboardChart,
+      getLiveActivity,
 };

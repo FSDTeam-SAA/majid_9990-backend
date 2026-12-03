@@ -4,6 +4,9 @@ import AppError from '../../errors/AppError';
 import { Invoice } from '../invoice/invoice.model';
 import { Inventory } from '../inventory/inventory.model';
 import { User } from '../user/user.model';
+import RepairRequest from '../repairRequest/repairRequest.model';
+import { Payment } from '../payment/payment.model';
+import { CashManagement } from '../cashManagement/cashManagement.model';
 
 interface IDashboardStats {
       // Existing stats
@@ -788,9 +791,301 @@ const getDashboardChart = async (filter: string = '30days') => {
       return Array.from(chartDataMap.values());
 };
 
+export type LiveActivityCategory = 'all' | 'sales' | 'purchases' | 'repairs' | 'money';
+
+export interface ILiveActivityItem {
+      id: string;
+      category: Exclude<LiveActivityCategory, 'all'>;
+      typeLabel: string;
+      title: string;
+      reference: string;
+      paymentMethod: string;
+      actorName: string;
+      direction: 'in' | 'out';
+      amount: number;
+      currency: string;
+      createdAt: string;
+}
+
+export interface ILiveActivityResponse {
+      summary: {
+            totalIn: number;
+            totalOut: number;
+            totalActivities: number;
+            currency: string;
+      };
+      activities: ILiveActivityItem[];
+}
+
+const formatActorName = (user: any, fallback = 'Shopkeeper'): string => {
+      if (!user || typeof user !== 'object') return fallback;
+      const fullName = `${user.firstName || ''} ${user.lastName || ''}`.trim();
+      if (fullName) return fullName;
+      if (user.email && typeof user.email === 'string') {
+            return user.email.split('@')[0] || fallback;
+      }
+      return fallback;
+};
+
+const formatMethodLabel = (method?: string | null, fallback = 'Cash'): string => {
+      if (!method || typeof method !== 'string') return fallback;
+      const cleaned = method.replace(/_/g, ' ').trim();
+      if (!cleaned) return fallback;
+      return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+};
+
+const mapInvoiceToActivity = (inv: any): ILiveActivityItem => {
+      const rawType = String(inv.type || '').toLowerCase();
+      let category: Exclude<LiveActivityCategory, 'all'> = 'sales';
+      let typeLabel = 'Sale';
+      let direction: 'in' | 'out' = 'in';
+
+      if (rawType.includes('purchase') || rawType.includes('trade')) {
+            category = 'purchases';
+            typeLabel = 'Purchase';
+            direction = 'out';
+      } else if (rawType.includes('refund')) {
+            category = 'sales';
+            typeLabel = 'Refund';
+            direction = 'out';
+      } else if (rawType.includes('repair')) {
+            category = 'repairs';
+            typeLabel = 'Repair';
+            direction = 'in';
+      } else if (rawType.includes('delivery')) {
+            category = 'sales';
+            typeLabel = 'Delivery';
+            direction = 'in';
+      }
+
+      const firstLineItem = Array.isArray(inv.lineItems) ? inv.lineItems[0] : null;
+      const firstPurchaseItem = Array.isArray(inv.purchaseItems) ? inv.purchaseItems[0] : null;
+      const title =
+            firstLineItem?.name ||
+            firstPurchaseItem?.productSnapshot?.name ||
+            inv.repairDetails?.deviceModel ||
+            inv.tradeInDetails?.deviceName ||
+            `${typeLabel} invoice`;
+
+      const rawAmount = inv.amountPaid ?? inv.totalAmount ?? 0;
+      const amount = Number.isFinite(Number(rawAmount)) ? Math.abs(Number(rawAmount)) : 0;
+      const reference =
+            inv.invoiceNumber ||
+            inv.draftReference ||
+            `INV-${String(inv._id).slice(-5).toUpperCase()}`;
+
+      return {
+            id: `inv-${String(inv._id)}`,
+            category,
+            typeLabel,
+            title,
+            reference,
+            paymentMethod: formatMethodLabel(inv.paymentMethod || inv.payoutDetails?.method, 'Cash'),
+            actorName: formatActorName(inv.shopkeeperId, 'Staff'),
+            direction,
+            amount,
+            currency: String(inv.currency || 'GBP').toUpperCase(),
+            createdAt: new Date(inv.createdAt || Date.now()).toISOString(),
+      };
+};
+
+const getLiveActivity = async (options?: {
+      category?: string;
+      limit?: number;
+      shopkeeperId?: string;
+}): Promise<ILiveActivityResponse> => {
+      const rawCategory = String(options?.category || 'all').toLowerCase();
+      const category: LiveActivityCategory = ['all', 'sales', 'purchases', 'repairs', 'money'].includes(rawCategory)
+            ? (rawCategory as LiveActivityCategory)
+            : 'all';
+      const limit = Math.min(Math.max(Number(options?.limit) || 20, 1), 100);
+      const shopkeeperObjectId =
+            options?.shopkeeperId && Types.ObjectId.isValid(options.shopkeeperId)
+                  ? new Types.ObjectId(options.shopkeeperId)
+                  : null;
+
+      const startOfToday = new Date();
+      startOfToday.setHours(0, 0, 0, 0);
+
+      const invoiceBaseQuery: FilterQuery<any> = { isDraft: { $ne: true } };
+      const repairBaseQuery: FilterQuery<any> = {};
+      const paymentBaseQuery: FilterQuery<any> = { paymentStatus: 'paid' };
+      const cashBaseQuery: FilterQuery<any> = {};
+
+      if (shopkeeperObjectId) {
+            invoiceBaseQuery.shopkeeperId = shopkeeperObjectId;
+            repairBaseQuery.userId = shopkeeperObjectId;
+            paymentBaseQuery.userId = shopkeeperObjectId;
+            cashBaseQuery.shopkeeperId = shopkeeperObjectId;
+      }
+
+      const fetchLimit = Math.max(limit * 2, 40);
+
+      const [
+            todayInvoices,
+            todayRepairs,
+            todayPayments,
+            todayCash,
+            recentInvoices,
+            recentRepairs,
+            recentPayments,
+            recentCash,
+      ] = await Promise.all([
+            Invoice.find({ ...invoiceBaseQuery, createdAt: { $gte: startOfToday } })
+                  .select('type totalAmount amountPaid')
+                  .lean(),
+            RepairRequest.find({ ...repairBaseQuery, createdAt: { $gte: startOfToday } })
+                  .select('price')
+                  .lean(),
+            Payment.find({ ...paymentBaseQuery, createdAt: { $gte: startOfToday } })
+                  .select('amount')
+                  .lean(),
+            CashManagement.find({ ...cashBaseQuery, updatedAt: { $gte: startOfToday } })
+                  .select('banked cashInDrawer')
+                  .lean(),
+            category === 'all' || category === 'sales' || category === 'purchases' || category === 'repairs'
+                  ? Invoice.find(invoiceBaseQuery)
+                          .sort({ createdAt: -1 })
+                          .limit(fetchLimit)
+                          .populate('shopkeeperId', 'firstName lastName email')
+                          .select(
+                                'type totalAmount amountPaid paymentMethod payoutDetails invoiceNumber draftReference currency lineItems purchaseItems repairDetails tradeInDetails shopkeeperId createdAt'
+                          )
+                          .lean()
+                  : Promise.resolve([]),
+            category === 'all' || category === 'repairs'
+                  ? RepairRequest.find(repairBaseQuery)
+                          .sort({ createdAt: -1 })
+                          .limit(fetchLimit)
+                          .populate('userId', 'firstName lastName email')
+                          .select('orderNumber deviceModel price currency status technician firstName userId createdAt')
+                          .lean()
+                  : Promise.resolve([]),
+            category === 'all' || category === 'money'
+                  ? Payment.find(paymentBaseQuery)
+                          .sort({ createdAt: -1 })
+                          .limit(fetchLimit)
+                          .populate('userId', 'firstName lastName email')
+                          .select('amount currency paymentMethod paymentType userId createdAt')
+                          .lean()
+                  : Promise.resolve([]),
+            category === 'all' || category === 'money'
+                  ? CashManagement.find(cashBaseQuery)
+                          .sort({ updatedAt: -1 })
+                          .limit(fetchLimit)
+                          .populate('shopkeeperId', 'firstName lastName email')
+                          .select('startingDayCash banked cashInDrawer currency shopkeeperId updatedAt createdAt')
+                          .lean()
+                  : Promise.resolve([]),
+      ]);
+
+      let totalIn = 0;
+      let totalOut = 0;
+
+      for (const inv of todayInvoices) {
+            const mapped = mapInvoiceToActivity(inv);
+            if (mapped.direction === 'out') {
+                  totalOut += mapped.amount;
+            } else {
+                  totalIn += mapped.amount;
+            }
+      }
+
+      for (const rep of todayRepairs) {
+            const amount = Number(rep.price ?? 0);
+            if (Number.isFinite(amount) && amount > 0) {
+                  totalIn += amount;
+            }
+      }
+
+      for (const pay of todayPayments) {
+            const amount = Number(pay.amount ?? 0);
+            if (Number.isFinite(amount) && amount > 0) {
+                  totalIn += amount;
+            }
+      }
+
+      const totalActivities =
+            todayInvoices.length + todayRepairs.length + todayPayments.length + todayCash.length;
+
+      const items: ILiveActivityItem[] = [];
+
+      for (const inv of recentInvoices) {
+            const mapped = mapInvoiceToActivity(inv);
+            if (category === 'all' || mapped.category === category) {
+                  items.push(mapped);
+            }
+      }
+
+      for (const rep of recentRepairs as any[]) {
+            items.push({
+                  id: `rep-${String(rep._id)}`,
+                  category: 'repairs',
+                  typeLabel: 'Repair',
+                  title: rep.deviceModel || 'Device repair',
+                  reference: rep.orderNumber || `R-${String(rep._id).slice(-5).toUpperCase()}`,
+                  paymentMethod: formatMethodLabel(rep.status, 'Booked'),
+                  actorName: rep.technician || formatActorName(rep.userId, rep.firstName || 'Technician'),
+                  direction: 'in',
+                  amount: Number.isFinite(Number(rep.price)) ? Math.abs(Number(rep.price)) : 0,
+                  currency: String(rep.currency || 'GBP').toUpperCase(),
+                  createdAt: new Date(rep.createdAt || Date.now()).toISOString(),
+            });
+      }
+
+      for (const pay of recentPayments as any[]) {
+            items.push({
+                  id: `pay-${String(pay._id)}`,
+                  category: 'money',
+                  typeLabel: 'Payment',
+                  title: pay.paymentType ? `${formatMethodLabel(pay.paymentType)} payment` : 'Subscription payment',
+                  reference: `PAY-${String(pay._id).slice(-5).toUpperCase()}`,
+                  paymentMethod: formatMethodLabel(pay.paymentMethod, 'Card'),
+                  actorName: formatActorName(pay.userId, 'Customer'),
+                  direction: 'in',
+                  amount: Number.isFinite(Number(pay.amount)) ? Math.abs(Number(pay.amount)) : 0,
+                  currency: String(pay.currency || 'GBP').toUpperCase(),
+                  createdAt: new Date(pay.createdAt || Date.now()).toISOString(),
+            });
+      }
+
+      for (const cm of recentCash as any[]) {
+            const banked = Number(cm.banked || 0);
+            const drawer = Number(cm.cashInDrawer || 0);
+            const starting = Number(cm.startingDayCash || 0);
+            const isBanked = banked > 0;
+            items.push({
+                  id: `cash-${String(cm._id)}`,
+                  category: 'money',
+                  typeLabel: isBanked ? 'Cash Banked' : 'Cash Drawer',
+                  title: isBanked ? 'Banked cash deposit' : 'Daily cash drawer update',
+                  reference: `CASH-${String(cm._id).slice(-5).toUpperCase()}`,
+                  paymentMethod: 'Cash',
+                  actorName: formatActorName(cm.shopkeeperId, 'Shopkeeper'),
+                  direction: isBanked ? 'out' : 'in',
+                  amount: isBanked ? banked : drawer || starting,
+                  currency: String(cm.currency || 'GBP').toUpperCase(),
+                  createdAt: new Date(cm.updatedAt || cm.createdAt || Date.now()).toISOString(),
+            });
+      }
+
+      items.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+      return {
+            summary: {
+                  totalIn: Math.round(totalIn * 100) / 100,
+                  totalOut: Math.round(totalOut * 100) / 100,
+                  totalActivities,
+                  currency: 'GBP',
+            },
+            activities: items.slice(0, limit),
+      };
+};
+
 const dashboardService = {
       getDashboardStats,
       getDashboardChart,
+      getLiveActivity,
 };
 
 export default dashboardService;
