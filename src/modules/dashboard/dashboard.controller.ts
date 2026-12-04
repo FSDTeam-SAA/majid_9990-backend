@@ -34,11 +34,13 @@ const getLiveActivity = catchAsync(async (req, res) => {
       const category = (req.query.category as string) || 'all';
       const limit = req.query.limit ? Number(req.query.limit) : 20;
       const shopkeeperId = req.query.shopkeeperId as string | undefined;
+      const shopId = req.query.shopId as string | undefined;
 
       const result = await dashboardService.getLiveActivity({
             category,
             limit,
             shopkeeperId,
+            shopId,
       });
 
       sendResponse(res, {

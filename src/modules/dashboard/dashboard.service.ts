@@ -893,6 +893,7 @@ const getLiveActivity = async (options?: {
       category?: string;
       limit?: number;
       shopkeeperId?: string;
+      shopId?: string;
 }): Promise<ILiveActivityResponse> => {
       const rawCategory = String(options?.category || 'all').toLowerCase();
       const category: LiveActivityCategory = ['all', 'sales', 'purchases', 'repairs', 'money'].includes(rawCategory)
@@ -902,6 +903,10 @@ const getLiveActivity = async (options?: {
       const shopkeeperObjectId =
             options?.shopkeeperId && Types.ObjectId.isValid(options.shopkeeperId)
                   ? new Types.ObjectId(options.shopkeeperId)
+                  : null;
+      const shopObjectId =
+            options?.shopId && Types.ObjectId.isValid(options.shopId)
+                  ? new Types.ObjectId(options.shopId)
                   : null;
 
       const startOfToday = new Date();
@@ -917,6 +922,12 @@ const getLiveActivity = async (options?: {
             repairBaseQuery.userId = shopkeeperObjectId;
             paymentBaseQuery.userId = shopkeeperObjectId;
             cashBaseQuery.shopkeeperId = shopkeeperObjectId;
+      }
+
+      if (shopObjectId) {
+            invoiceBaseQuery.shopId = shopObjectId;
+            repairBaseQuery.shopId = shopObjectId;
+            paymentBaseQuery.shopId = shopObjectId;
       }
 
       const fetchLimit = Math.max(limit * 2, 40);
