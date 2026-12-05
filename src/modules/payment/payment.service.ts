@@ -4,6 +4,10 @@ import config from '../../config/config';
 import AppError from '../../errors/AppError';
 import { User } from '../user/user.model';
 import { Shop } from '../shop/shop.model';
+import { ensureDefaultShop } from '../shop/shop.utils';
+import Subscription from '../subscription/subscription.model';
+import { ShopSubscription } from '../subscription/shopSubscription.model';
+import { sendSubscriptionConfirmedForShop } from '../reportEmails/reportEmails.service';
 import { Payment } from './payment.model';
 import { creditUserBalance } from './balanceTransaction.service';
 import { TPaymentStatus } from './payment.interface';
@@ -465,6 +469,72 @@ const markPaymentAsPaid = async (payment: any, sessionData?: any) => {
       );
     } else {
       await creditPaymentBalance(updatedPayment);
+    }
+
+    // Automatically record subscription & dispatch Subscription Confirmed email for plan/subscription payments
+    if (updatedPayment.paymentType === 'plan' || updatedPayment.subscriptionId) {
+      try {
+        const owner = await User.findById(updatedPayment.userId).lean();
+        const shop = updatedPayment.shopId
+          ? await Shop.findById(updatedPayment.shopId).lean()
+          : await ensureDefaultShop(updatedPayment.userId);
+        const plan = updatedPayment.subscriptionId
+          ? await Subscription.findById(updatedPayment.subscriptionId).lean()
+          : null;
+        const total = Number(updatedPayment.amount || plan?.price || 0);
+        const subtotal = parseFloat((total / 1.2).toFixed(2));
+        const vatAmount = parseFloat((total - subtotal).toFixed(2));
+        const now = new Date();
+        const nextBillingDate = new Date(now);
+        nextBillingDate.setMonth(nextBillingDate.getMonth() + 1);
+        const subscriptionCode = `SUB-${String(updatedPayment._id).slice(-5).toUpperCase()}`;
+        const paymentMethodLabel = String(updatedPayment.paymentMethod || 'RyftPay');
+        const isDirectDebit = paymentMethodLabel.toLowerCase().includes('direct');
+
+        const shopSub = await ShopSubscription.findOneAndUpdate(
+          { subscriptionCode },
+          {
+            $setOnInsert: {
+              shopkeeperId: updatedPayment.userId,
+              shopId: shop?._id || null,
+              subscriptionId: updatedPayment.subscriptionId || null,
+              subscriptionCode,
+              planName: plan?.name || 'imoscan Pro',
+              billingCycle: 'monthly',
+              shopSlots: 1,
+              status: 'active',
+              currency: String(updatedPayment.currency || shop?.currency || 'GBP').toUpperCase(),
+              subtotal,
+              vatRate: 0.2,
+              vatAmount,
+              totalAmount: total,
+              startDate: now,
+              trialDays: 0,
+              nextBillingDate,
+              nextCollectionDate: isDirectDebit ? nextBillingDate : null,
+              currentPeriodStart: now,
+              currentPeriodEnd: nextBillingDate,
+              paymentMethod: paymentMethodLabel,
+              isDirectDebit,
+              billingEmail: owner?.email || '',
+              features: plan?.features?.filter((f: any) => f.included).map((f: any) => f.name) || [],
+            },
+          },
+          { upsert: true, new: true }
+        );
+
+        if (shop && shopSub && !shopSub.confirmationEmailSentAt) {
+          const emailRes = await sendSubscriptionConfirmedForShop(shop, shopSub.toObject());
+          if (emailRes?.sent) {
+            await ShopSubscription.updateOne(
+              { _id: shopSub._id },
+              { $set: { confirmationEmailSentAt: new Date() } }
+            );
+          }
+        }
+      } catch (subEmailErr) {
+        console.error('[Payment] Subscription confirmation email failed:', subEmailErr);
+      }
     }
   }
 

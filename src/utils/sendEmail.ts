@@ -17,6 +17,8 @@ interface SendEmailParams {
       subject: string;
       html: string;
       fromName?: string;
+      fromEmail?: string;
+      replyTo?: string;
       attachments?: EmailAttachment[];
 }
 
@@ -26,20 +28,26 @@ interface SendEmailResponse {
       error?: string;
 }
 
-const sendEmail = async ({ to, subject, html, fromName, attachments }: SendEmailParams): Promise<SendEmailResponse> => {
+const sendEmail = async ({ to, subject, html, fromName, fromEmail, replyTo, attachments }: SendEmailParams): Promise<SendEmailResponse> => {
       try {
+            const smtpUser = config.email?.smtpUser || config.email?.emailAddress;
+            const smtpPass = config.email?.smtpPass || config.email?.emailPass;
             // Validate email configuration
-            if (!config.email?.emailAddress || !config.email?.emailPass) {
+            if (!smtpUser || !smtpPass) {
                   throw new Error('Email configuration is missing');
             }
 
+            const smtpHost = config.email?.smtpHost || 'smtp.gmail.com';
+            const smtpPort = Number.isFinite(config.email?.smtpPort) ? Number(config.email.smtpPort) : 587;
+            const smtpSecure = Boolean(config.email?.smtpSecure);
+
             const transporter = nodemailer.createTransport({
-                  host: 'smtp.gmail.com',
-                  port: 587,
-                  secure: false,
+                  host: smtpHost,
+                  port: smtpPort,
+                  secure: smtpSecure,
                   auth: {
-                        user: config.email.emailAddress,
-                        pass: config.email.emailPass,
+                        user: smtpUser,
+                        pass: smtpPass,
                   },
                   tls: {
                         rejectUnauthorized: false,
@@ -50,12 +58,18 @@ const sendEmail = async ({ to, subject, html, fromName, attachments }: SendEmail
             await transporter.verify();
 
             const sender = fromName || companyName || 'Imoscan';
+            // Gmail SMTP rewrites unauthorized From addresses, so only override when explicit SMTP or matching domain is used
+            const resolvedFromEmail =
+                  fromEmail && smtpHost !== 'smtp.gmail.com'
+                        ? fromEmail
+                        : config.email?.fromAddress || smtpUser;
 
             const mailOptions: nodemailer.SendMailOptions = {
-                  from: `"${sender}" <${config.email.emailAddress}>`,
+                  from: `"${sender}" <${resolvedFromEmail}>`,
                   to,
                   subject,
                   html,
+                  ...(replyTo ? { replyTo } : fromEmail && fromEmail !== resolvedFromEmail ? { replyTo: fromEmail } : {}),
                   ...(attachments && attachments.length > 0 ? { attachments } : {}),
             };
 

@@ -8,6 +8,7 @@ const supplierSchema = new Schema<ISupplier>(
     email: { type: String, trim: true, lowercase: true },
     address: { type: String, trim: true },
     notes: { type: String, trim: true },
+    leadTimeDays: { type: Number, default: 3, min: 0 },
     isActive: { type: Boolean, default: true },
     createdBy: { type: Schema.Types.ObjectId, ref: 'User', required: true },
     shopId: { type: Schema.Types.ObjectId, ref: 'Shop' },

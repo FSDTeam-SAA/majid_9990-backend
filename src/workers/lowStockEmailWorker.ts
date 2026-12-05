@@ -1,5 +1,9 @@
 import sendEmail from '../utils/sendEmail';
+import config from '../config/config';
 import { lowStockEmailTemplate } from '../utils/lowStockEmailTemplate';
+import { Shop } from '../modules/shop/shop.model';
+import { buildLowStockEmailData } from '../modules/reportEmails/reportData.service';
+import { renderLowStockAlertEmail } from '../modules/reportEmails/templates/lowStockAlert.template';
 
 export interface LowStockEmailJob {
       userId: string;
@@ -48,18 +52,36 @@ class LowStockEmailQueue {
             this.activeCount++;
 
             try {
-                  const { email, shopkeeperName, lowStockItems } = task.job;
+                  const { userId, email, shopkeeperName, lowStockItems } = task.job;
 
                   if (!email || !lowStockItems || lowStockItems.length === 0) {
                         throw new Error('Invalid job parameters: missing email or low stock items');
                   }
 
-                  const htmlContent = lowStockEmailTemplate(shopkeeperName, lowStockItems);
+                  const shop = userId ? await Shop.findOne({ shopkeeperId: userId, isActive: true }).lean() : null;
+                  let htmlContent: string;
+                  let subject: string;
+
+                  if (shop) {
+                        const data = await buildLowStockEmailData(shop);
+                        if (data.totalCount > 0) {
+                              htmlContent = renderLowStockAlertEmail(data);
+                              subject = `${data.totalCount} item${data.totalCount === 1 ? '' : 's'} need restocking at ${data.shopName}`;
+                        } else {
+                              htmlContent = lowStockEmailTemplate(shopkeeperName, lowStockItems);
+                              subject = `🚨 Low Stock Alert - ${lowStockItems.length} Item(s) Below Minimum Level`;
+                        }
+                  } else {
+                        htmlContent = lowStockEmailTemplate(shopkeeperName, lowStockItems);
+                        subject = `🚨 Low Stock Alert - ${lowStockItems.length} Item(s) Below Minimum Level`;
+                  }
 
                   const result = await sendEmail({
                         to: email,
-                        subject: `🚨 Low Stock Alert - ${lowStockItems.length} Item(s) Below Minimum Level`,
+                        subject,
                         html: htmlContent,
+                        fromName: 'imoscan',
+                        fromEmail: config.email.reportsFromAddress || 'reports@imoscan.com',
                   });
 
                   if (!result.success) {

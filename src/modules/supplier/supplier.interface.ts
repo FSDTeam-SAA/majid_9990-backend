@@ -7,6 +7,7 @@ export interface ISupplier {
   email?: string;
   address?: string;
   notes?: string;
+  leadTimeDays?: number;
   isActive: boolean;
   createdBy: Types.ObjectId;
   shopId?: Types.ObjectId;

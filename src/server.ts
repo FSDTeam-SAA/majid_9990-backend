@@ -7,6 +7,7 @@ import { ensureSwaggerSpec } from './config/swagger';
 import { initNotificationSocket } from './modules/socket/notification.service';
 import { idRetentionService } from './modules/invoice/idRetention.service';
 import { repairPhotoRetentionService } from './modules/repairRequest/repairPhotoRetention.service';
+import { startReportEmailScheduler } from './workers/reportEmailScheduler';
 import 'dotenv/config';
 
 dotenv.config();
@@ -29,6 +30,9 @@ const bootstrap = async () => {
 
       // Initialize 30-day evidence photos auto-delete retention service (Developer Notes compliance)
       repairPhotoRetentionService.startRetentionJob();
+
+      // Initialize automated daily/weekly/monthly report & billing email scheduler
+      startReportEmailScheduler();
 
       const server = http.createServer(app);
 

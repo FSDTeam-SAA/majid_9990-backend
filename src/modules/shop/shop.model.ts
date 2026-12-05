@@ -149,6 +149,41 @@ const shopSchema = new Schema<IShop>(
       fullTerms: { type: String, trim: true, default: '' },
       updatedAt: { type: Date, default: null },
     },
+    country: {
+      type: String,
+      uppercase: true,
+      trim: true,
+      default: 'GB',
+    },
+    region: {
+      type: String,
+      lowercase: true,
+      trim: true,
+      default: 'england-and-wales',
+    },
+    timezone: {
+      type: String,
+      trim: true,
+      default: 'Europe/London',
+    },
+    openingTime: {
+      type: String,
+      trim: true,
+      default: '09:00',
+    },
+    closingTime: {
+      type: String,
+      trim: true,
+      default: '18:00',
+    },
+    emailPreferences: {
+      dailyReport: { type: Boolean, default: true },
+      weeklyReport: { type: Boolean, default: true },
+      monthlyReport: { type: Boolean, default: true },
+      lowStockAlert: { type: Boolean, default: true },
+      subscriptionConfirmed: { type: Boolean, default: true },
+      upcomingDirectDebit: { type: Boolean, default: true },
+    },
   },
   {
     timestamps: true,

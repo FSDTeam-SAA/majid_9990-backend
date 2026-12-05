@@ -34,6 +34,8 @@ import wagesRouter from '../modules/wages/wages.router';
 import masterCatalogueRouter from '../modules/masterCatalogue/masterCatalogue.router';
 import tradeInRouter from '../modules/tradeIn/tradeIn.router';
 import technicianRouter from '../modules/technician/technician.router';
+import purchaseOrderRouter from '../modules/purchaseOrder/purchaseOrder.router';
+import reportEmailsRouter from '../modules/reportEmails/reportEmails.router';
 
 const router = Router();
 
@@ -193,6 +195,14 @@ const moduleRoutes = [
       {
         path: '/technicians',
         route: technicianRouter,
+      },
+      {
+        path: '/purchase-orders',
+        route: purchaseOrderRouter,
+      },
+      {
+        path: '/report-emails',
+        route: reportEmailsRouter,
       },
 ];
 moduleRoutes.forEach((route) => router.use(route.path, route.route));

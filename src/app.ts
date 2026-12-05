@@ -1,4 +1,5 @@
 import express from 'express';
+import path from 'path';
 import { globalErrorHandler } from './middlewares/globalErrorHandler';
 import { notFound } from './middlewares/notFound';
 import router from './routes';
@@ -9,6 +10,7 @@ import { loadSwaggerSpec } from './config/swagger';
 const app = express();
 app.use(express.json());
 app.disable('x-powered-by');
+app.use('/assets', express.static(path.resolve(__dirname, '../assets')));
 
 const allowedOrigins = [
       'https://imoscan.com',

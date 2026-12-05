@@ -47,6 +47,19 @@ export interface IShop {
     fullTerms?: string;
     updatedAt?: Date;
   };
+  country?: string;
+  region?: string;
+  timezone?: string;
+  openingTime?: string;
+  closingTime?: string;
+  emailPreferences?: {
+    dailyReport: boolean;
+    weeklyReport: boolean;
+    monthlyReport: boolean;
+    lowStockAlert: boolean;
+    subscriptionConfirmed: boolean;
+    upcomingDirectDebit: boolean;
+  };
   createdAt?: Date;
   updatedAt?: Date;
 }
