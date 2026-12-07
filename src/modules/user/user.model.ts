@@ -160,6 +160,16 @@ const userSchema = new Schema<IUser>(
                   select: false,
                   default: null,
             },
+            cashAuthFailedAttempts: {
+                  type: Number,
+                  default: 0,
+                  select: false,
+            },
+            cashAuthLockedUntil: {
+                  type: Date,
+                  default: null,
+                  select: false,
+            },
             staffId: {
                   type: String,
                   sparse: true,

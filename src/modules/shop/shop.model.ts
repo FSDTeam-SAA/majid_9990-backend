@@ -176,6 +176,16 @@ const shopSchema = new Schema<IShop>(
       trim: true,
       default: '18:00',
     },
+    cashCountReasonThresholdPence: {
+      type: Number,
+      default: 500, // £5.00 default threshold per shop
+      min: 0,
+    },
+    defaultFloatPence: {
+      type: Number,
+      default: 20000, // £200.00 default float suggestion
+      min: 0,
+    },
     emailPreferences: {
       dailyReport: { type: Boolean, default: true },
       weeklyReport: { type: Boolean, default: true },

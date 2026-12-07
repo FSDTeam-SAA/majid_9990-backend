@@ -96,6 +96,8 @@ export interface IRepairRequest {
       email: string;
       phoneNumber: string;
       price?: number;
+      depositPaid?: number;
+      depositMethod?: string;
       currency?: string;
       deviceModel: string;
       category?: string;

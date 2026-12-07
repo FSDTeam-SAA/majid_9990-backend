@@ -11,6 +11,8 @@ export type InvoicePaymentStatus = 'paid' | 'partial' | 'due';
 export interface IInvoicePaymentDetails {
       amountReceived?: number;
       changeGiven?: number;
+      cashAmount?: number;
+      cardAmount?: number;
       cardholderName?: string;
       cardLastFour?: string;
       accountHolderName?: string;

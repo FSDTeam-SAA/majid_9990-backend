@@ -8,6 +8,7 @@ import { initNotificationSocket } from './modules/socket/notification.service';
 import { idRetentionService } from './modules/invoice/idRetention.service';
 import { repairPhotoRetentionService } from './modules/repairRequest/repairPhotoRetention.service';
 import { startReportEmailScheduler } from './workers/reportEmailScheduler';
+import { startCashReminderScheduler } from './workers/cashReminderScheduler';
 import 'dotenv/config';
 
 dotenv.config();
@@ -33,6 +34,9 @@ const bootstrap = async () => {
 
       // Initialize automated daily/weekly/monthly report & billing email scheduler
       startReportEmailScheduler();
+
+      // Initialize 2-hour unverified handover reminder scheduler
+      startCashReminderScheduler();
 
       const server = http.createServer(app);
 

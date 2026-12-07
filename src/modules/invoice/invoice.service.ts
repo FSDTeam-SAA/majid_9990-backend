@@ -31,6 +31,7 @@ import { Inventory } from '../inventory/inventory.model';
 import RepairRequest from '../repairRequest/repairRequest.model';
 import { AuditLog } from '../customer/auditLog.model';
 import { Shop } from '../shop/shop.model';
+import cashManagementService from '../cashManagement/cashManagement.service';
 import {
       applyPurchaseAccessFilter,
       completePurchasePayout,
@@ -201,6 +202,8 @@ const normalizePaymentDetails = (
       return {
             amountReceived: normalizeOptionalNumber(details?.amountReceived, 'paymentDetails.amountReceived'),
             changeGiven: normalizeOptionalNumber(details?.changeGiven, 'paymentDetails.changeGiven'),
+            cashAmount: normalizeOptionalNumber(details?.cashAmount ?? (payload as any)?.cashAmount, 'paymentDetails.cashAmount'),
+            cardAmount: normalizeOptionalNumber(details?.cardAmount ?? (payload as any)?.cardAmount, 'paymentDetails.cardAmount'),
             cardholderName: String(details?.cardholderName ?? '').trim() || undefined,
             cardLastFour: String(details?.cardLastFour ?? '').trim() || undefined,
             accountHolderName,
@@ -235,7 +238,8 @@ const normalizeOrderDetails = (value: IInvoicePayload['orderDetails']): IInvoice
 const createInvoice = async (
       payload: IInvoicePayload,
       file?: Express.Multer.File,
-      nidFiles?: { front?: Express.Multer.File; back?: Express.Multer.File }
+      nidFiles?: { front?: Express.Multer.File; back?: Express.Multer.File },
+      actor?: { actorId?: Types.ObjectId | string; actorName?: string }
 ): Promise<IInvoice> => {
       const shopkeeperId = await resolveShopkeeperId(payload.shopkeeperId);
       const shopId = normalizeObjectId(payload.shopId);
@@ -649,6 +653,15 @@ const createInvoice = async (
             }
 
             await session.commitTransaction();
+            await cashManagementService
+                  .recordInvoiceCashMovement({
+                        invoice: result,
+                        actorId: actor?.actorId,
+                        actorName: actor?.actorName,
+                  })
+                  .catch((err) => {
+                        console.error('[CashManagement] Failed to post invoice movement:', err?.message || err);
+                  });
             return sanitizeInvoiceIdImages(result);
       } catch (error) {
             await session.abortTransaction();

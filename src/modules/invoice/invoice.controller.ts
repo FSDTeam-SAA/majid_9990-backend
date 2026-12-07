@@ -4,6 +4,7 @@ import catchAsync from '../../utils/catchAsync';
 import sendResponse from '../../utils/sendResponse';
 import invoiceService from './invoice.service';
 import { getShopFromRequest } from '../shop/shop.utils';
+import cashManagementService from '../cashManagement/cashManagement.service';
 
 const createInvoice = catchAsync(async (req, res) => {
       if (req.user.role === 'staff' && req.user.shopkeeperId) {
@@ -20,10 +21,11 @@ const createInvoice = catchAsync(async (req, res) => {
 
       let result;
       try {
+            const actor = await cashManagementService.resolveActorContext(req).catch(() => null);
             result = await invoiceService.createInvoice(req.body, invoiceFile, {
                   front: nidFrontFile,
                   back: nidBackFile,
-            });
+            }, actor ? { actorId: actor.actorId, actorName: actor.actorName } : undefined);
       } finally {
             if (paymentProofFile?.path) {
                   try {
@@ -240,8 +242,13 @@ const completePurchase = catchAsync(async (req, res) => {
       const nidFront = files?.nid_front?.[0] || files?.nidFrontImage?.[0] || files?.idImage?.[0];
       const nidBack = files?.nid_back?.[0] || files?.nidBackImage?.[0];
 
+      const actor = await cashManagementService.resolveActorContext(req).catch(() => null);
       const result = await invoiceService.finalizePurchaseInvoice(
-            req.user,
+            {
+                  ...(req.user?.toObject ? req.user.toObject() : req.user),
+                  actorId: actor?.actorId,
+                  actorName: actor?.actorName,
+            },
             shopId.toString(),
             req.body,
             { invoiceFile, nidFront, nidBack }

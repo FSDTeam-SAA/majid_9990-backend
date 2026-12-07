@@ -4,7 +4,7 @@ import { StatusCodes } from 'http-status-codes';
 import { Types } from 'mongoose';
 import AppError from '../../errors/AppError';
 import { uploadToCloudinary } from '../../utils/cloudinary';
-import { CashManagement } from '../cashManagement/cashManagement.model';
+import cashManagementService from '../cashManagement/cashManagement.service';
 import { Consent } from '../consent/consent.model';
 import { AuditLog } from '../customer/auditLog.model';
 import { Customer } from '../customer/customer.model';
@@ -520,7 +520,7 @@ export const upsertPurchaseDraft = async (
 };
 
 export const completePurchasePayout = async (
-      user: { _id?: any; id?: any; shopkeeperId?: any; role?: string; jobRole?: string },
+      user: { _id?: any; id?: any; shopkeeperId?: any; role?: string; jobRole?: string; actorId?: any; actorName?: string },
       shopIdStr: string | null,
       payload: Record<string, any>,
       files?: {
@@ -781,11 +781,15 @@ export const completePurchasePayout = async (
 
       // 5. Post ledger / store credit / inventory side-effects safely (idempotencyKey already guarded above)
       if (cashAmount > 0) {
-            const cashRecord = await CashManagement.findOne({ shopkeeperId });
-            if (cashRecord) {
-                  cashRecord.cashInDrawer = Math.max(0, Number(cashRecord.cashInDrawer || 0) - cashAmount);
-                  await cashRecord.save();
-            }
+            await cashManagementService
+                  .recordInvoiceCashMovement({
+                        invoice: savedInvoice,
+                        actorId: user.actorId || user._id || user.id,
+                        actorName: user.actorName,
+                  })
+                  .catch((err) => {
+                        console.error('[CashManagement] Failed to post purchase payout movement:', err?.message || err);
+                  });
             await AuditLog.create({
                   action: 'purchase_cash_payout',
                   shopkeeperId,

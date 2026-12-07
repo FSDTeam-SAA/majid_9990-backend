@@ -67,6 +67,8 @@ export interface IUser {
             attempts?: number;
       };
       staffPin?: string;
+      cashAuthFailedAttempts?: number;
+      cashAuthLockedUntil?: Date | null;
       staffId?: string;
       assignedShopId?: Types.ObjectId | string;
       areaManagerId?: Types.ObjectId | string;

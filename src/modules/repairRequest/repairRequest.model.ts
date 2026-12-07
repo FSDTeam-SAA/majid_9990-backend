@@ -124,6 +124,8 @@ const RepairRequestSchema = new Schema<IRepairRequest>(
             email: { type: String, default: '' },
             phoneNumber: { type: String, required: true },
             price: { type: Number, default: 0 },
+            depositPaid: { type: Number, default: 0 },
+            depositMethod: { type: String, trim: true, default: 'cash' },
             currency: { type: String, default: 'GBP', uppercase: true },
             deviceModel: { type: String, required: true },
             category: { type: String, default: 'Mobile Phone' },

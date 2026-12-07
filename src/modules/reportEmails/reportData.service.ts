@@ -2,7 +2,8 @@ import crypto from 'crypto';
 import { Types } from 'mongoose';
 import config from '../../config/config';
 import { Attendance } from '../attendance/attendance.model';
-import { CashManagement } from '../cashManagement/cashManagement.model';
+import { CashDay } from '../cashManagement/cashDay.model';
+import { CashMovement } from '../cashManagement/cashMovement.model';
 import { Category } from '../inventory/category/category.model';
 import { Inventory } from '../inventory/inventory.model';
 import { Invoice } from '../invoice/invoice.model';
@@ -633,10 +634,16 @@ export const buildDailyReportData = async (shop: any, targetDateKey?: string, no
       const salesVsNormalPct = normalSales > 0 ? Math.round((todayMetrics.totalSales / normalSales) * 100) : 100;
       const salesGrowthPct = normalSales > 0 ? parseFloat((((todayMetrics.totalSales - normalSales) / normalSales) * 100).toFixed(1)) : 0;
 
-      const [stockHealth, staffRows, cashDoc, upcoming] = await Promise.all([
+      const { startUtc: dayStartUtc, endUtc: dayEndUtc } = getZonedDayBoundsUtc(dateKey, shop?.timezone);
+      const [stockHealth, staffRows, dayDoc, upcoming] = await Promise.all([
             getStockHealthSummary(shop),
             getStaffBreakdown(shop, dateKey, dateKey),
-            CashManagement.findOne({ shopkeeperId: shop.shopkeeperId }).lean(),
+            CashDay.findOne({
+                  shopId: new Types.ObjectId(String(shop._id)),
+                  openedAt: { $lte: dayEndUtc },
+            })
+                  .sort({ openedAt: -1 })
+                  .lean(),
             buildUpcomingEventsSection(shop, now, 21, 3),
       ]);
 
@@ -737,9 +744,22 @@ export const buildDailyReportData = async (shop: any, targetDateKey?: string, no
             takings: s.takings,
       }));
 
-      const expectedCash = Number(cashDoc?.startingDayCash || 0) + todayMetrics.cashTotal;
-      const actualCash = Number(cashDoc?.cashInDrawer || expectedCash);
-      const cashShortfall = Math.max(0, expectedCash - actualCash);
+      let cashShortfall = 0;
+      if (dayDoc) {
+            if (dayDoc.status === 'closed' && dayDoc.differencePence != null && dayDoc.differencePence < 0) {
+                  cashShortfall = Math.abs(dayDoc.differencePence) / 100;
+            } else {
+                  const dayMovs = await CashMovement.find({
+                        cashDayId: dayDoc._id,
+                        type: 'count_difference',
+                        createdAt: { $gte: dayStartUtc, $lte: dayEndUtc },
+                  })
+                        .select('amountPence')
+                        .lean();
+                  const netDiff = dayMovs.reduce((s, m) => s + Number(m.amountPence || 0), 0);
+                  if (netDiff < 0) cashShortfall = Math.abs(netDiff) / 100;
+            }
+      }
 
       const suggestedIds = upcoming
             .flatMap((u) => u.suggestions.map((s) => s.inventoryId))

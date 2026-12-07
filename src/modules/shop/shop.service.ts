@@ -214,6 +214,20 @@ const updateShop = async (user: any, shopId: string, payload: any) => {
     updateData.taxIncludedInPrice = Boolean(payload.taxIncludedInPrice);
   }
 
+  if (payload.cashCountReasonThresholdPence !== undefined) {
+    const threshold = Math.round(Number(payload.cashCountReasonThresholdPence));
+    if (Number.isFinite(threshold) && threshold >= 0) {
+      updateData.cashCountReasonThresholdPence = threshold;
+    }
+  }
+
+  if (payload.defaultFloatPence !== undefined) {
+    const floatPence = Math.round(Number(payload.defaultFloatPence));
+    if (Number.isFinite(floatPence) && floatPence >= 0) {
+      updateData.defaultFloatPence = floatPence;
+    }
+  }
+
   if (payload.purchaseTerms && typeof payload.purchaseTerms === 'object') {
     const bullets = Array.isArray(payload.purchaseTerms.bullets)
       ? payload.purchaseTerms.bullets.map((b: unknown) => String(b || '').trim()).filter(Boolean)
@@ -281,14 +295,8 @@ const getShopPerformance = async (user: any, query: any) => {
   const now = new Date();
   
   const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
-  const endOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 23, 59, 59, 999);
   const startOfYesterday = new Date(startOfToday);
   startOfYesterday.setDate(startOfYesterday.getDate() - 1);
-  const endOfYesterday = new Date(startOfToday.getTime() - 1);
-  const sevenDaysAgo = new Date(startOfToday);
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 6);
-  const thirtyDaysAgo = new Date(startOfToday);
-  thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 29);
 
   if (dateFilter === 'today') {
     dateQuery = { $gte: startOfToday };
@@ -341,71 +349,7 @@ const getShopPerformance = async (user: any, query: any) => {
     },
   ]);
 
-  const periodCashByShop = await Invoice.aggregate([
-    {
-      $match: {
-        shopkeeperId,
-        type: { $nin: ['Purchase Invoice', 'purchase invoice', 'Purchase', 'purchase'] },
-      },
-    },
-    {
-      $group: {
-        _id: '$shopId',
-        cashYesterday: {
-          $sum: {
-            $cond: [
-              {
-                $and: [
-                  { $gte: ['$createdAt', startOfYesterday] },
-                  { $lte: ['$createdAt', endOfYesterday] },
-                  { $in: [{ $toLower: '$paymentMethod' }, ['cash']] },
-                ],
-              },
-              '$amountPaid',
-              0,
-            ],
-          },
-        },
-        cashLastWeek: {
-          $sum: {
-            $cond: [
-              {
-                $and: [
-                  { $gte: ['$createdAt', sevenDaysAgo] },
-                  { $lte: ['$createdAt', endOfToday] },
-                  { $in: [{ $toLower: '$paymentMethod' }, ['cash']] },
-                ],
-              },
-              '$amountPaid',
-              0,
-            ],
-          },
-        },
-        cashLastMonth: {
-          $sum: {
-            $cond: [
-              {
-                $and: [
-                  { $gte: ['$createdAt', thirtyDaysAgo] },
-                  { $lte: ['$createdAt', endOfToday] },
-                  { $in: [{ $toLower: '$paymentMethod' }, ['cash']] },
-                ],
-              },
-              '$amountPaid',
-              0,
-            ],
-          },
-        },
-      },
-    },
-  ]);
-
   const salesMap = salesByShop.reduce((acc: any, curr: any) => {
-    acc[curr._id ? curr._id.toString() : 'unassigned'] = curr;
-    return acc;
-  }, {});
-
-  const periodCashMap = periodCashByShop.reduce((acc: any, curr: any) => {
     acc[curr._id ? curr._id.toString() : 'unassigned'] = curr;
     return acc;
   }, {});
@@ -413,7 +357,6 @@ const getShopPerformance = async (user: any, query: any) => {
   const shopsWithStats = shops.map((shop) => {
     const shopIdStr = shop._id.toString();
     const stats = salesMap[shopIdStr] || { totalSales: 0, cashSales: 0, cardSales: 0, customersCount: 0 };
-    const pCash = periodCashMap[shopIdStr] || { cashYesterday: 0, cashLastWeek: 0, cashLastMonth: 0 };
     
     const assignedStaff = staffList.filter((st: any) => {
       if (st.shopId) {
@@ -444,12 +387,6 @@ const getShopPerformance = async (user: any, query: any) => {
       rating: healthScore >= 85 ? 'Excellent' : healthScore >= 70 ? 'Good' : healthScore >= 55 ? 'Fair' : 'Needs Improvement',
     };
 
-    const cashAvailable = {
-      yesterday: pCash.cashYesterday || 0,
-      lastWeek: pCash.cashLastWeek || 0,
-      lastMonth: pCash.cashLastMonth || 0,
-    };
-
     return {
       ...shop,
       currency: shop.currency || user.currency || 'GBP',
@@ -461,17 +398,10 @@ const getShopPerformance = async (user: any, query: any) => {
         businessHealthScore,
       },
       businessHealthScore,
-      cashAvailable,
       staff: assignedStaff,
       staffWorkingToday: staffWorkingToday,
     };
   });
-
-  const aggregateCash = {
-    yesterday: shopsWithStats.reduce((sum, s) => sum + (s.cashAvailable?.yesterday || 0), 0),
-    lastWeek: shopsWithStats.reduce((sum, s) => sum + (s.cashAvailable?.lastWeek || 0), 0),
-    lastMonth: shopsWithStats.reduce((sum, s) => sum + (s.cashAvailable?.lastMonth || 0), 0),
-  };
 
   return {
     shops: shopsWithStats,
@@ -480,7 +410,6 @@ const getShopPerformance = async (user: any, query: any) => {
       totalSales: shopsWithStats.reduce((sum, s) => sum + s.stats.totalSales, 0),
       totalCustomers: shopsWithStats.reduce((sum, s) => sum + s.stats.customersCount, 0),
       totalStaff: staffList.length,
-      cashAvailable: aggregateCash,
     }
   };
 };

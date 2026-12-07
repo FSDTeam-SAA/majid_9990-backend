@@ -120,6 +120,8 @@ const invoiceSchema = new Schema<IInvoice>(
             paymentDetails: {
                   amountReceived: { type: Number, default: null },
                   changeGiven: { type: Number, default: null },
+                  cashAmount: { type: Number, default: null },
+                  cardAmount: { type: Number, default: null },
                   cardholderName: { type: String, trim: true, default: null },
                   cardLastFour: { type: String, trim: true, default: null },
                   accountHolderName: { type: String, trim: true, default: null },

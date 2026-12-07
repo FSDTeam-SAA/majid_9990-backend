@@ -1,27 +1,36 @@
 import { Router } from 'express';
-import { protect } from '../../middlewares/auth.middleware';
+import { isShopkeeperOrStaff, protect } from '../../middlewares/auth.middleware';
 import cashManagementController from './cashManagement.controller';
 
 const router = Router();
 
-// All routes require authentication
-router.use(protect);
+router.use(protect, isShopkeeperOrStaff);
 
-// Create or update cash management (shopkeeper can create/update their own)
-router.post('/', cashManagementController.createOrUpdateCashManagement);
+router.get('/summary', cashManagementController.getSummary);
+router.get('/all-shops', cashManagementController.getAllShopsSummary);
+router.get('/transactions-summary', cashManagementController.getTransactionsIntegration);
+router.get('/audit-logs', cashManagementController.getAuditLogs);
 
-// Get cash management by shopkeeper (shopkeeper can view their own, admin can view any)
-router.get('/shopkeeper/:shopkeeperId', cashManagementController.getCashManagementByShopkeeper);
+router.post('/day/open', cashManagementController.openDay);
+router.post('/day/close', cashManagementController.closeDay);
+router.post('/day/:dayId/reopen', cashManagementController.reopenDay);
 
-// Get cash management stats by shopkeeper
-router.get('/shopkeeper/:shopkeeperId/stats', cashManagementController.getCashManagementStats);
+router.post('/movements', cashManagementController.addMovement);
+router.post('/movements/:movementId/reverse', cashManagementController.reverseMovement);
 
-// Get aggregated cash drawer metrics for dashboard overview
-router.get('/shopkeeper/:shopkeeperId/drawer-metrics', cashManagementController.getCashDrawerMetrics);
+router.post('/handovers', cashManagementController.createHandover);
+router.post('/handovers/:id/hand-over', cashManagementController.handOverHeld);
+router.post('/handovers/:id/verify', cashManagementController.verifyHandover);
+router.post('/handovers/:id/query', cashManagementController.queryHandover);
+router.post('/handovers/:id/resolve-query', cashManagementController.resolveQueriedHandover);
+router.post('/handovers/:id/bank', cashManagementController.markBanked);
+router.post('/handovers/:id/cancel', cashManagementController.cancelHeldHandover);
+router.post('/handovers/:id/undo', cashManagementController.undoHandoverStatus);
 
-// Admin only routes
-router.get('/', cashManagementController.getAllCashManagementRecords);
+router.put('/pin', cashManagementController.setPin);
+router.put('/settings', cashManagementController.updateSettings);
 
-router.delete('/:shopkeeperId', cashManagementController.deleteCashManagement);
+router.get('/shopkeeper/:shopkeeperId', cashManagementController.getLegacyByShopkeeper);
+router.get('/shopkeeper/:shopkeeperId/drawer-metrics', cashManagementController.getLegacyByShopkeeper);
 
 export default router;

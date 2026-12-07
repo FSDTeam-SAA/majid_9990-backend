@@ -228,6 +228,9 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
 
       const numericPrice = Number(payload.price);
       const safePrice = Number.isFinite(numericPrice) && numericPrice >= 0 ? numericPrice : 0;
+      const numericDeposit = Number((payload as any).depositPaid);
+      const safeDeposit = Number.isFinite(numericDeposit) && numericDeposit >= 0 ? numericDeposit : 0;
+      const depositMethod = String((payload as any).depositMethod || 'cash').trim().toLowerCase() || 'cash';
 
       const newRequest = await RepairRequest.create({
             orderNumber,
@@ -238,6 +241,8 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
             email: payload.email || '',
             phoneNumber: payload.phoneNumber,
             price: safePrice,
+            depositPaid: safeDeposit,
+            depositMethod,
             currency: payload.currency ? String(payload.currency).trim().toUpperCase() : (user.currency || 'GBP'),
             deviceModel: payload.deviceModel,
             category: payload.category || 'Mobile Phone',
@@ -265,6 +270,19 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
                   ? new Date(payload.expectedCollectionDate)
                   : new Date(Date.now() + 2 * 24 * 60 * 60 * 1000),
       });
+
+      if (safeDeposit > 0) {
+            const { default: cashManagementService } = await import('../cashManagement/cashManagement.service');
+            await cashManagementService
+                  .recordRepairDepositCashMovement({
+                        repairRequest: newRequest,
+                        actorId: user._id,
+                        actorName: `${user.firstName || ''} ${user.lastName || ''}`.trim() || user.email,
+                  })
+                  .catch((err) => {
+                        console.error('[CashManagement] Failed to post repair deposit movement:', err?.message || err);
+                  });
+      }
 
       return newRequest;
 };

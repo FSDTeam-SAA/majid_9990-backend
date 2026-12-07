@@ -239,14 +239,18 @@ const getAdminId = async () => {
 };
 
 const getMyProfile = async (email: string) => {
-      const existingUser = await User.findOne({ email });
+      const existingUser = await User.findOne({ email }).select('_id');
       if (!existingUser) throw new AppError('No account found with the provided credentials.', StatusCodes.NOT_FOUND);
 
-      const result = await User.findOne({ email }).select(
-            '-password -otp -otpExpires -resetPasswordOtp -resetPasswordOtpExpires'
-      );
-
-      return result;
+      const doc = await User.findOne({ email })
+            .select('+staffPin -password -otp -otpExpires -resetPasswordOtp -resetPasswordOtpExpires')
+            .lean();
+      if (!doc) return null;
+      const { staffPin, ...rest } = doc as any;
+      return {
+            ...rest,
+            hasPin: Boolean(staffPin),
+      };
 };
 
 const getShopkeeperContact = async (shopkeeperId: string): Promise<ShopkeeperContact> => {
@@ -579,12 +583,14 @@ const getStaffSessionMembers = async (shopkeeperId: string) => {
       const staffList = await User.find({
             role: 'staff',
             shopkeeperId: new Types.ObjectId(shopkeeperId),
-      }).select('+staffPin firstName lastName email');
+      }).select('+staffPin firstName lastName email jobRole role');
 
       return staffList.map((member) => ({
             id: member._id.toString(),
             name: `${member.firstName || ''} ${member.lastName || ''}`.trim() || member.email,
             hasPin: Boolean(member.staffPin),
+            jobRole: (member as any).jobRole || 'Sales Executive',
+            role: member.role,
       }));
 };
 
@@ -607,23 +613,29 @@ const setStaffPin = async (
       }
 
       const isCallerAdmin = owner.role === 'admin' || owner.role === 'super_admin';
-      const staffQuery: Record<string, unknown> = {
-            _id: new Types.ObjectId(staffId),
-            role: 'staff',
-      };
-      if (!isCallerAdmin) {
-            staffQuery.shopkeeperId = new Types.ObjectId(shopkeeperId);
+      const isSettingOwnOwnerPin = String(staffId) === String(shopkeeperId);
+
+      let targetUser = null;
+      if (isSettingOwnOwnerPin) {
+            targetUser = owner;
+      } else {
+            const staffQuery: Record<string, unknown> = {
+                  _id: new Types.ObjectId(staffId),
+                  role: 'staff',
+            };
+            if (!isCallerAdmin) {
+                  staffQuery.shopkeeperId = new Types.ObjectId(shopkeeperId);
+            }
+            targetUser = await User.findOne(staffQuery);
       }
 
-      const staff = await User.findOne(staffQuery);
-
-      if (!staff) {
+      if (!targetUser) {
             throw new AppError('Staff member not found for this shop', StatusCodes.NOT_FOUND);
       }
 
       const hashedPin = await bcrypt.hash(pin, 10);
-      staff.staffPin = hashedPin;
-      await staff.save();
+      targetUser.staffPin = hashedPin;
+      await targetUser.save();
 
       return { success: true };
 };
@@ -645,7 +657,7 @@ const switchStaffSession = async (
             _id: new Types.ObjectId(staffId),
             role: 'staff',
             shopkeeperId: new Types.ObjectId(shopkeeperId),
-      }).select('+staffPin firstName lastName email role shopkeeperId');
+      }).select('+staffPin firstName lastName email role jobRole shopkeeperId');
 
       if (!staff) {
             throw new AppError('Staff member not found for this shop', StatusCodes.NOT_FOUND);
@@ -664,6 +676,7 @@ const switchStaffSession = async (
             _id: staff._id,
             email: staff.email,
             role: staff.role,
+            jobRole: (staff as any).jobRole || 'Sales Executive',
             shopkeeperId: staff.shopkeeperId,
       };
 
@@ -679,6 +692,8 @@ const switchStaffSession = async (
             token,
             id: staff._id.toString(),
             name: staffName,
+            role: staff.role,
+            jobRole: (staff as any).jobRole || 'Sales Executive',
       };
 };
 

@@ -6,7 +6,7 @@ import { Inventory } from '../inventory/inventory.model';
 import { User } from '../user/user.model';
 import RepairRequest from '../repairRequest/repairRequest.model';
 import { Payment } from '../payment/payment.model';
-import { CashManagement } from '../cashManagement/cashManagement.model';
+import { CashMovement } from '../cashManagement/cashMovement.model';
 
 interface IDashboardStats {
       // Existing stats
@@ -951,8 +951,8 @@ const getLiveActivity = async (options?: {
             Payment.find({ ...paymentBaseQuery, createdAt: { $gte: startOfToday } })
                   .select('amount')
                   .lean(),
-            CashManagement.find({ ...cashBaseQuery, updatedAt: { $gte: startOfToday } })
-                  .select('banked cashInDrawer')
+            CashMovement.find({ ...cashBaseQuery, createdAt: { $gte: startOfToday } })
+                  .select('type amountPence')
                   .lean(),
             category === 'all' || category === 'sales' || category === 'purchases' || category === 'repairs'
                   ? Invoice.find(invoiceBaseQuery)
@@ -981,11 +981,10 @@ const getLiveActivity = async (options?: {
                           .lean()
                   : Promise.resolve([]),
             category === 'all' || category === 'money'
-                  ? CashManagement.find(cashBaseQuery)
-                          .sort({ updatedAt: -1 })
+                  ? CashMovement.find(cashBaseQuery)
+                          .sort({ createdAt: -1 })
                           .limit(fetchLimit)
-                          .populate('shopkeeperId', 'firstName lastName email')
-                          .select('startingDayCash banked cashInDrawer currency shopkeeperId updatedAt createdAt')
+                          .select('type amountPence reason invoiceRef handoverCode createdByName createdAt')
                           .lean()
                   : Promise.resolve([]),
       ]);
@@ -1060,23 +1059,30 @@ const getLiveActivity = async (options?: {
             });
       }
 
-      for (const cm of recentCash as any[]) {
-            const banked = Number(cm.banked || 0);
-            const drawer = Number(cm.cashInDrawer || 0);
-            const starting = Number(cm.startingDayCash || 0);
-            const isBanked = banked > 0;
+      for (const mov of recentCash as any[]) {
+            const amount = Math.abs(Number(mov.amountPence || 0)) / 100;
+            const isOut = Number(mov.amountPence || 0) < 0;
+            const typeLabelMap: Record<string, string> = {
+                  opening_float: 'Opening float',
+                  cash_sale: 'Cash sale',
+                  cash_refund: 'Cash refund',
+                  paid_in: 'Paid in',
+                  paid_out: 'Paid out',
+                  owner_handover: 'Owner handover',
+                  count_difference: 'Count difference',
+            };
             items.push({
-                  id: `cash-${String(cm._id)}`,
+                  id: `cash-${String(mov._id)}`,
                   category: 'money',
-                  typeLabel: isBanked ? 'Cash Banked' : 'Cash Drawer',
-                  title: isBanked ? 'Banked cash deposit' : 'Daily cash drawer update',
-                  reference: `CASH-${String(cm._id).slice(-5).toUpperCase()}`,
+                  typeLabel: typeLabelMap[mov.type] || 'Cash movement',
+                  title: mov.reason || 'Cash drawer movement',
+                  reference: mov.handoverCode || mov.invoiceRef || `CASH-${String(mov._id).slice(-5).toUpperCase()}`,
                   paymentMethod: 'Cash',
-                  actorName: formatActorName(cm.shopkeeperId, 'Shopkeeper'),
-                  direction: isBanked ? 'out' : 'in',
-                  amount: isBanked ? banked : drawer || starting,
-                  currency: String(cm.currency || 'GBP').toUpperCase(),
-                  createdAt: new Date(cm.updatedAt || cm.createdAt || Date.now()).toISOString(),
+                  actorName: mov.createdByName || 'Staff',
+                  direction: isOut ? 'out' : 'in',
+                  amount,
+                  currency: 'GBP',
+                  createdAt: new Date(mov.createdAt || Date.now()).toISOString(),
             });
       }
 

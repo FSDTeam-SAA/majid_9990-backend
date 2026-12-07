@@ -52,6 +52,8 @@ export interface IShop {
   timezone?: string;
   openingTime?: string;
   closingTime?: string;
+  cashCountReasonThresholdPence?: number;
+  defaultFloatPence?: number;
   emailPreferences?: {
     dailyReport: boolean;
     weeklyReport: boolean;
