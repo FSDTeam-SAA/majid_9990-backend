@@ -565,42 +565,25 @@ const verifyConsentCode = async (identifier: string, payload: IVerifyConsentPayl
       const now = new Date();
       consent.verifiedAt = now;
 
-      // Screen 06 flow: if the customer already accepted the terms before sharing the code,
-      // verifying the code here completes acceptance and unlocks ID capture.
-      if (consent.status === 'customer_accepted') {
-            consent.status = 'approved';
-            consent.approvedAt = consent.customerAcceptedAt || now;
-            consent.idImageDeleteAfter = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000);
-            await consent.save();
-
-            return {
-                  verified: true,
-                  approved: true,
-                  allowsCapture: true,
-                  status: consent.status,
-                  reference: consent.reference,
-                  secureToken: consent.secureToken,
-                  verifiedAt: consent.verifiedAt,
-                  approvedAt: consent.approvedAt,
-                  termsVersion: consent.termsVersion,
-                  idImageDeleteAfter: consent.idImageDeleteAfter,
-                  message: 'Consent verified and ID capture unlocked',
-            };
-      }
-
-      consent.status = 'verified';
+      // Completing 6-digit code verification approves the consent and unlocks ID capture
+      // (whether the customer already tapped "I agree" on the web link or read the code from email/SMS).
+      consent.status = 'approved';
+      consent.approvedAt = consent.customerAcceptedAt || now;
+      consent.idImageDeleteAfter = new Date(Date.now() + 28 * 24 * 60 * 60 * 1000);
       await consent.save();
 
       return {
             verified: true,
-            approved: false,
-            allowsCapture: false,
+            approved: true,
+            allowsCapture: true,
             status: consent.status,
             reference: consent.reference,
             secureToken: consent.secureToken,
             verifiedAt: consent.verifiedAt,
+            approvedAt: consent.approvedAt,
             termsVersion: consent.termsVersion,
-            message: 'Code verified successfully',
+            idImageDeleteAfter: consent.idImageDeleteAfter,
+            message: 'Consent verified and ID capture unlocked',
       };
 };
 

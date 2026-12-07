@@ -602,8 +602,14 @@ export interface DailyReportPayload {
       links: EmailLinks;
 }
 
+const resolveReportCurrency = (shop?: any): string => {
+      const raw = String(shop?.currency || '').trim().toUpperCase();
+      if (!raw || raw === 'USD') return 'GBP';
+      return raw;
+};
+
 export const buildDailyReportData = async (shop: any, targetDateKey?: string, now = new Date()): Promise<DailyReportPayload> => {
-      const currency = String(shop?.currency || 'GBP').toUpperCase();
+      const currency = resolveReportCurrency(shop);
       const zonedNow = getZonedDateParts(now, shop?.timezone);
       const dateKey = targetDateKey || zonedNow.dateKey;
       const dateLabel = formatDateKeyLong(dateKey);
@@ -872,7 +878,7 @@ export interface WeeklyReportPayload {
 }
 
 export const buildWeeklyReportData = async (shop: any, anchorDateKey?: string, now = new Date()): Promise<WeeklyReportPayload> => {
-      const currency = String(shop?.currency || 'GBP').toUpperCase();
+      const currency = resolveReportCurrency(shop);
       const zonedNow = getZonedDateParts(now, shop?.timezone);
       const refKey = anchorDateKey || zonedNow.dateKey;
       // If run on Monday morning, report covers the completed Mon–Sun week (yesterday back 6 days)
@@ -1084,7 +1090,7 @@ export interface MonthlyReportPayload {
 }
 
 export const buildMonthlyReportData = async (shop: any, targetMonthKey?: string, now = new Date()): Promise<MonthlyReportPayload> => {
-      const currency = String(shop?.currency || 'GBP').toUpperCase();
+      const currency = resolveReportCurrency(shop);
       const zonedNow = getZonedDateParts(now, shop?.timezone);
 
       // Default to previous calendar month when run on the 1st of a month
@@ -1355,7 +1361,7 @@ export interface LowStockEmailPayload {
 }
 
 export const buildLowStockEmailData = async (shop: any, now = new Date()): Promise<LowStockEmailPayload> => {
-      const currency = String(shop?.currency || 'GBP').toUpperCase();
+      const currency = resolveReportCurrency(shop);
       const zoned = getZonedDateParts(now, shop?.timezone);
       const stockHealth = await getStockHealthSummary(shop);
       const combined = [...stockHealth.outOfStock, ...stockHealth.runningLow];

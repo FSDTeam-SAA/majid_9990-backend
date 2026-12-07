@@ -572,22 +572,24 @@ export const completePurchasePayout = async (
       }
 
       const consentId = String(payload.tradeInConsentId || payload.consentId || '').trim();
-      if (!consentId || !Types.ObjectId.isValid(consentId)) {
-            throw new AppError('Verified customer consent is required before payout', StatusCodes.BAD_REQUEST);
-      }
-
-      const consentDoc = await Consent.findById(consentId);
-      if (!consentDoc) {
-            throw new AppError('Customer consent record not found', StatusCodes.NOT_FOUND);
-      }
-      if (consentDoc.status !== 'approved') {
-            throw new AppError('Customer must accept the terms and verify the 6-digit code before payout', StatusCodes.FORBIDDEN);
-      }
-      if (Math.abs(Number(consentDoc.agreedValue) - totals.totalAmount) > 0.01) {
-            throw new AppError('Invoice payout total does not match customer approved consent amount. Re-verify consent.', StatusCodes.CONFLICT);
-      }
-      if (consentDoc.termsVersion && termsVersion && consentDoc.termsVersion !== termsVersion) {
-            throw new AppError('Purchase terms changed since consent was approved. Re-verify consent.', StatusCodes.CONFLICT);
+      let consentDoc: any = null;
+      if (consentId) {
+            if (!Types.ObjectId.isValid(consentId)) {
+                  throw new AppError('Invalid customer consent ID', StatusCodes.BAD_REQUEST);
+            }
+            consentDoc = await Consent.findById(consentId);
+            if (!consentDoc) {
+                  throw new AppError('Customer consent record not found', StatusCodes.NOT_FOUND);
+            }
+            if (consentDoc.status !== 'approved') {
+                  throw new AppError('Customer must accept the terms and verify the 6-digit code before payout', StatusCodes.FORBIDDEN);
+            }
+            if (Math.abs(Number(consentDoc.agreedValue) - totals.totalAmount) > 0.01) {
+                  throw new AppError('Invoice payout total does not match customer approved consent amount. Re-verify consent.', StatusCodes.CONFLICT);
+            }
+            if (consentDoc.termsVersion && termsVersion && consentDoc.termsVersion !== termsVersion) {
+                  throw new AppError('Purchase terms changed since consent was approved. Re-verify consent.', StatusCodes.CONFLICT);
+            }
       }
 
       // 3. Validate ID capture & staff review (Screen 07 & 08)
@@ -750,11 +752,11 @@ export const completePurchasePayout = async (
             idVerification,
             idImages: idImagesData,
             idImageDeleteAfter: idImagesData ? deleteAfter : undefined,
-            tradeInConsentId: consentDoc._id,
+            tradeInConsentId: consentDoc?._id ?? null,
             purchaseTermsSnapshot: {
                   version: termsVersion,
-                  bullets: consentDoc.termsSnapshot?.bullets || shop?.purchaseTerms?.bullets || [],
-                  acceptedAt: consentDoc.approvedAt || new Date(),
+                  bullets: consentDoc?.termsSnapshot?.bullets || shop?.purchaseTerms?.bullets || [],
+                  acceptedAt: consentDoc?.approvedAt || new Date(),
             },
             idempotencyKey,
             invoiceTemplate: String(payload.invoiceTemplate || userDoc?.invoiceTemplate || 'default'),

@@ -48,8 +48,8 @@ export const runReportEmailTick = async (now = new Date()): Promise<void> => {
                         const zoned = getZonedDateParts(now, shop.timezone);
                         const nowMinutes = zoned.hour * 60 + zoned.minute;
                         const closingMinutes = parseTimeMinutes(shop.closingTime, 18 * 60);
-                        // Daily report sends 30 minutes after closing time (Developer Notes §8)
-                        const dailySendMinutes = closingMinutes + 30;
+                        // Daily sales report sends automatically at 23:00 (11:00 PM) shop local time
+                        const dailySendMinutes = 23 * 60;
 
                         // Daily inventory snapshot (once per day after closing or 18:00)
                         if (nowMinutes >= Math.min(closingMinutes, 18 * 60)) {
@@ -58,7 +58,7 @@ export const runReportEmailTick = async (now = new Date()): Promise<void> => {
                               });
                         }
 
-                        // Daily report: 30 minutes after closing time
+                        // Daily report: 23:00 (11:00 PM) shop local time
                         if (nowMinutes >= dailySendMinutes) {
                               await sendDailyReportForShop(shop, { dateKey: zoned.dateKey }).catch((err) => {
                                     console.error(`[ReportScheduler] Daily report failed for shop ${shop._id}:`, err?.message || err);
