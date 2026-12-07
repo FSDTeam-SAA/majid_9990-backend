@@ -69,6 +69,14 @@ app.use(
       })
 );
 
+app.get('/health', (_req, res) => {
+      res.status(204).end();
+});
+
+app.get('/api/v1/health', (_req, res) => {
+      res.status(204).end();
+});
+
 app.use('/api/v1', router);
 
 app.use(notFound as never);

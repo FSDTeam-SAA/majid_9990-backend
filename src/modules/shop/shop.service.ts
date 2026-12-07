@@ -247,6 +247,26 @@ const updateShop = async (user: any, shopId: string, payload: any) => {
     };
   }
 
+  if (payload.hardwareDefaults && typeof payload.hardwareDefaults === 'object') {
+    const hw = payload.hardwareDefaults;
+    const rawPaper = Number(hw.paperWidthMm);
+    const rawCopies = Math.round(Number(hw.copiesPerReceipt));
+    updateData.hardwareDefaults = {
+      printerName: String(hw.printerName || '').trim(),
+      printerModel: String(hw.printerModel || '').trim(),
+      printerConnectionType: String(hw.printerConnectionType || '').trim(),
+      printerAddress: String(hw.printerAddress || '').trim(),
+      paperWidthMm: rawPaper === 58 ? 58 : 80,
+      autoPrintAfterSale: hw.autoPrintAfterSale !== false,
+      copiesPerReceipt:
+        Number.isFinite(rawCopies) && rawCopies >= 1 && rawCopies <= 10
+          ? rawCopies
+          : 1,
+      openCashDrawerOnCashSale: hw.openCashDrawerOnCashSale !== false,
+      updatedAt: new Date(),
+    };
+  }
+
   if (Object.keys(updateData).length === 0) {
     return shop;
   }

@@ -10,6 +10,7 @@ router.post('/create-payment', protect, paymentController.createPayment);
 // Ryft Connected-Account / Sub-Account Onboarding & Status
 router.post('/connect/onboard', protect, paymentController.createOnboardingLink);
 router.get('/connect/status', protect, paymentController.getConnectStatus);
+router.get('/terminal-status', protect, paymentController.getTerminalStatus);
 router.post('/connect/save-account', protect, paymentController.saveConnectAccount);
 
 // User payments

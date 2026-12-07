@@ -5,6 +5,7 @@ import AppError from '../../errors/AppError';
 import { User } from '../user/user.model';
 import { Shop } from '../shop/shop.model';
 import { ensureDefaultShop } from '../shop/shop.utils';
+import { Invoice } from '../invoice/invoice.model';
 import Subscription from '../subscription/subscription.model';
 import { ShopSubscription } from '../subscription/shopSubscription.model';
 import { sendSubscriptionConfirmedForShop } from '../reportEmails/reportEmails.service';
@@ -277,6 +278,194 @@ const getRyftSubAccountStatus = async (user: any) => {
       environment: isSandbox ? 'sandbox' : 'production',
     };
   }
+};
+
+export interface RyftTerminalSummaryInput {
+  accountId?: string | null;
+  accountStatus?: string | null;
+  payoutsEnabled?: boolean;
+  isConfigured: boolean;
+  isSandbox: boolean;
+  terminals?: Array<{ id?: string; name?: string; serialNumber?: string; status?: string }>;
+  lastPaymentAt?: Date | string | null;
+}
+
+export const buildRyftTerminalSummary = (input: RyftTerminalSummaryInput) => {
+  const normalizedStatus = String(input.accountStatus || 'not_created').toLowerCase();
+  const terminals = Array.isArray(input.terminals) ? input.terminals : [];
+  const primaryTerminal = terminals[0];
+  const lastPaymentIso = input.lastPaymentAt
+    ? new Date(input.lastPaymentAt).toISOString()
+    : null;
+
+  if (primaryTerminal) {
+    const termStatus = String(primaryTerminal.status || '').toLowerCase();
+    const isOnline =
+      termStatus === 'online' ||
+      termStatus === 'connected' ||
+      termStatus === 'active' ||
+      termStatus === 'ready';
+    return {
+      connected: isOnline,
+      status: isOnline ? 'connected' : 'attention',
+      label: primaryTerminal.name || primaryTerminal.serialNumber || 'Card terminal',
+      terminalId: primaryTerminal.id || null,
+      online: isOnline,
+      accountId: input.accountId || null,
+      accountStatus: normalizedStatus,
+      isConfigured: input.isConfigured,
+      isSandbox: input.isSandbox,
+      lastPaymentAt: lastPaymentIso,
+      detail: isOnline ? 'Online' : 'Offline · check terminal',
+    };
+  }
+
+  const accountReady =
+    Boolean(input.accountId) &&
+    (Boolean(input.payoutsEnabled) ||
+      normalizedStatus === 'enabled' ||
+      normalizedStatus === 'verified');
+
+  if (accountReady) {
+    return {
+      connected: true,
+      status: 'connected',
+      label: 'Card terminal',
+      terminalId: null,
+      online: true,
+      accountId: input.accountId || null,
+      accountStatus: normalizedStatus,
+      isConfigured: input.isConfigured,
+      isSandbox: input.isSandbox,
+      lastPaymentAt: lastPaymentIso,
+      detail: 'Online',
+    };
+  }
+
+  if (input.accountId) {
+    return {
+      connected: false,
+      status: 'attention',
+      label: 'Card terminal',
+      terminalId: null,
+      online: false,
+      accountId: input.accountId,
+      accountStatus: normalizedStatus,
+      isConfigured: input.isConfigured,
+      isSandbox: input.isSandbox,
+      lastPaymentAt: lastPaymentIso,
+      detail: 'Verification pending',
+    };
+  }
+
+  return {
+    connected: false,
+    status: 'not_setup',
+    label: 'Card terminal',
+    terminalId: null,
+    online: false,
+    accountId: null,
+    accountStatus: normalizedStatus,
+    isConfigured: input.isConfigured,
+    isSandbox: input.isSandbox,
+    lastPaymentAt: lastPaymentIso,
+    detail: 'Not set up',
+  };
+};
+
+const getRyftTerminalStatus = async (user: any) => {
+  const ownerId =
+    user?.role === 'staff' && user?.shopkeeperId
+      ? user.shopkeeperId
+      : user?._id || user?.id;
+
+  const owner = await User.findById(ownerId);
+  if (!owner) {
+    throw new AppError('User not found', 404);
+  }
+
+  const ryftBaseUrl = getRyftBaseUrl();
+  const secretKey = (config as { ryft_secret_key?: string }).ryft_secret_key;
+  const isConfigured = Boolean(secretKey && secretKey !== 'sk_test_replace_me');
+  const isSandbox =
+    ryftBaseUrl.includes('sandbox') ||
+    (secretKey ? secretKey.startsWith('sk_sandbox_') : false);
+
+  let accountStatus = owner.ryftAccountStatus || 'not_created';
+  let payoutsEnabled = Boolean(owner.ryftPayoutsEnabled);
+  let terminals: Array<{ id?: string; name?: string; serialNumber?: string; status?: string }> = [];
+
+  if (owner.ryftAccountId && isConfigured) {
+    try {
+      const accountRes = await axios.get(
+        `${ryftBaseUrl}/accounts/${owner.ryftAccountId}`,
+        {
+          headers: getRyftHeaders(),
+          timeout: 8000,
+        }
+      );
+      const account = accountRes.data;
+      accountStatus = String(
+        account?.status || account?.verification?.status || accountStatus
+      ).toLowerCase();
+      payoutsEnabled = Boolean(
+        account?.payoutsEnabled ??
+          account?.settings?.payouts?.enabled ??
+          (accountStatus === 'enabled' || accountStatus === 'verified')
+      );
+    } catch {
+      // Fall back to stored sub-account status when Ryft API is briefly unreachable.
+    }
+
+    try {
+      const terminalRes = await axios.get(`${ryftBaseUrl}/terminals`, {
+        headers: getRyftHeaders(owner.ryftAccountId),
+        timeout: 5000,
+      });
+      const items = terminalRes.data?.items ?? terminalRes.data?.data ?? terminalRes.data;
+      if (Array.isArray(items)) {
+        terminals = items;
+      }
+    } catch {
+      // Many UK shops run virtual/external terminals without registered Ryft hardware readers.
+    }
+  }
+
+  const [latestCardInvoice, latestPaidPayment] = await Promise.all([
+    Invoice.findOne({
+      shopkeeperId: owner._id,
+      paymentMethod: { $regex: /card|ryft|split/i },
+      paymentStatus: { $in: ['paid', 'partial'] },
+    })
+      .sort({ createdAt: -1 })
+      .select('createdAt')
+      .lean(),
+    Payment.findOne({
+      userId: owner._id,
+      paymentStatus: 'paid',
+    })
+      .sort({ createdAt: -1 })
+      .select('createdAt')
+      .lean(),
+  ]);
+
+  const invoiceTime = latestCardInvoice?.createdAt
+    ? new Date(latestCardInvoice.createdAt).getTime()
+    : 0;
+  const paymentTime = latestPaidPayment?.createdAt
+    ? new Date(latestPaidPayment.createdAt).getTime()
+    : 0;
+  const latestMs = Math.max(invoiceTime, paymentTime);
+
+  return buildRyftTerminalSummary({
+    accountId: owner.ryftAccountId,
+    accountStatus,
+    payoutsEnabled,
+    isConfigured,
+    isSandbox,
+    terminals,
+    lastPaymentAt: latestMs > 0 ? new Date(latestMs) : null,
+  });
 };
 
 const saveRyftSubAccount = async (user: any, payload: { accountId: string; status?: string }) => {
@@ -809,6 +998,7 @@ export default {
   createPaymentSession,
   createRyftSubAccountOnboardingLink,
   getRyftSubAccountStatus,
+  getRyftTerminalStatus,
   saveRyftSubAccount,
   verifyWebhookSignature,
   handleRyftWebhook,

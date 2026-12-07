@@ -194,6 +194,17 @@ const shopSchema = new Schema<IShop>(
       subscriptionConfirmed: { type: Boolean, default: true },
       upcomingDirectDebit: { type: Boolean, default: true },
     },
+    hardwareDefaults: {
+      printerName: { type: String, trim: true, default: '' },
+      printerModel: { type: String, trim: true, default: '' },
+      printerConnectionType: { type: String, trim: true, default: '' },
+      printerAddress: { type: String, trim: true, default: '' },
+      paperWidthMm: { type: Number, default: 80 },
+      autoPrintAfterSale: { type: Boolean, default: true },
+      copiesPerReceipt: { type: Number, default: 1, min: 1 },
+      openCashDrawerOnCashSale: { type: Boolean, default: true },
+      updatedAt: { type: Date, default: null },
+    },
   },
   {
     timestamps: true,

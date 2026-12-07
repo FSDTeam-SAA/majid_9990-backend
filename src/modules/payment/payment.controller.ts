@@ -45,6 +45,18 @@ const getConnectStatus = catchAsync(async (req, res) => {
   });
 });
 
+// Ryft Card Terminal Status
+const getTerminalStatus = catchAsync(async (req, res) => {
+  const result = await paymentService.getRyftTerminalStatus(req.user);
+
+  sendResponse(res, {
+    statusCode: StatusCodes.OK,
+    success: true,
+    message: 'Ryft card terminal status fetched',
+    data: result,
+  });
+});
+
 // Save / Link Ryft Sub-Account ID
 const saveConnectAccount = catchAsync(async (req, res) => {
   const result = await paymentService.saveRyftSubAccount(req.user, req.body);
@@ -143,6 +155,7 @@ export default {
   createPayment,
   createOnboardingLink,
   getConnectStatus,
+  getTerminalStatus,
   saveConnectAccount,
   ryftWebhook,
   stripeWebhook: ryftWebhook, // alias for safety

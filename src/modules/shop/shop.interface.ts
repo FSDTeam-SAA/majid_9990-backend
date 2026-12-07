@@ -62,6 +62,17 @@ export interface IShop {
     subscriptionConfirmed: boolean;
     upcomingDirectDebit: boolean;
   };
+  hardwareDefaults?: {
+    printerName?: string;
+    printerModel?: string;
+    printerConnectionType?: string;
+    printerAddress?: string;
+    paperWidthMm?: number;
+    autoPrintAfterSale?: boolean;
+    copiesPerReceipt?: number;
+    openCashDrawerOnCashSale?: boolean;
+    updatedAt?: Date;
+  };
   createdAt?: Date;
   updatedAt?: Date;
 }
