@@ -150,6 +150,16 @@ const invoiceSchema = new Schema<IInvoice>(
                   trim: true,
                   default: null,
             },
+            receiptNumber: {
+                  type: String,
+                  trim: true,
+                  index: true,
+                  default: null,
+            },
+            reprintedAt: {
+                  type: Date,
+                  default: null,
+            },
             draftReference: {
                   type: String,
                   trim: true,
@@ -221,6 +231,13 @@ const invoiceSchema = new Schema<IInvoice>(
                   serialNumber: { type: String, trim: true, default: null },
                   buyingPrice: { type: Number, default: 0 },
                   tradeInCredit: { type: Number, default: 0 },
+                  grade: { type: String, trim: true, default: null },
+                  gradeNote: { type: String, trim: true, default: null },
+                  findMyOff: { type: Boolean, default: null },
+                  blacklistClear: { type: Boolean, default: null },
+                  noFinance: { type: Boolean, default: null },
+                  dataWiped: { type: Boolean, default: null },
+                  overrideReason: { type: String, trim: true, default: null },
             },
             purchaseItems: [
                   {
@@ -266,6 +283,9 @@ const invoiceSchema = new Schema<IInvoice>(
                         default: null,
                   },
                   transferReference: { type: String, trim: true, default: null },
+                  payeeName: { type: String, trim: true, default: null },
+                  sortCode: { type: String, trim: true, default: null },
+                  accountLast4: { type: String, trim: true, default: null },
                   paidAt: { type: Date, default: null },
                   idempotencyKey: { type: String, trim: true, default: null },
             },

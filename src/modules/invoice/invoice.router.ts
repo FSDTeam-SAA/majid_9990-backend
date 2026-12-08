@@ -47,6 +47,7 @@ router.post('/:id/add-to-inventory', protect, invoiceController.addPurchaseToInv
 router.post('/:id/review-request', protect, invoiceController.sendReviewRequest);
 router.patch('/:id/review-status', protect, invoiceController.updateReviewStatus);
 router.patch('/:id/customer', protect, invoiceController.attachCustomerToInvoice);
+router.get('/:id/receipt', protect, invoiceController.getInvoiceReceipt);
 router.get('/:id', protect, invoiceController.getInvoiceById);
 router.put('/:id', protect, upload.single('invoice'), invoiceController.updateInvoice);
 router.delete('/:id', protect, invoiceController.deleteInvoice);

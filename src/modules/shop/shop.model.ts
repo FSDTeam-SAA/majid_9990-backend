@@ -55,6 +55,13 @@ const shopSchema = new Schema<IShop>(
       trim: true,
       default: '',
     },
+    addressLine1: { type: String, trim: true, default: '' },
+    town: { type: String, trim: true, default: '' },
+    county: { type: String, trim: true, default: '' },
+    postcode: { type: String, trim: true, default: '' },
+    website: { type: String, trim: true, default: '' },
+    vatNo: { type: String, trim: true, default: '' },
+    companyNo: { type: String, trim: true, default: '' },
     whatsappNumber: {
       type: String,
       trim: true,

@@ -20,6 +20,11 @@ import { Technician } from '../technician/technician.model';
 import { IRepairRequest, IRepairRequestStatusUpdatePayload, ITechnicianDetails } from './repairRequest.interface';
 import RepairRequest from './repairRequest.model';
 import { generateRepairStatusPdfBuffer } from './repairPdf.service';
+import {
+      generateTrackingCode,
+      nextBookingReceiptNumber,
+      nextRepairJobNumber,
+} from '../receipt/receiptCounter.model';
 
 const assertValidRepairRequestId = (id: string) => {
       if (!Types.ObjectId.isValid(id)) {
@@ -149,8 +154,18 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
             : [];
       const evidencePhotos: any[] = [...existingEvidence, ...uploadedPhotos];
 
-      const randomSuffix = Math.floor(10000 + Math.random() * 90000);
-      const orderNumber = payload.orderNumber || `R-${randomSuffix}`;
+      const shopScopeId = payload.shopId ? String(payload.shopId) : null;
+      const userScopeId = String(payload.userId || user._id);
+      const jobNumber = (payload as any).jobNumber || (await nextRepairJobNumber({
+            shopId: shopScopeId,
+            shopkeeperId: userScopeId,
+      }));
+      const bookingNumber = (payload as any).bookingNumber || (await nextBookingReceiptNumber({
+            shopId: shopScopeId,
+            shopkeeperId: userScopeId,
+      }));
+      const trackingCode = (payload as any).trackingCode || generateTrackingCode();
+      const orderNumber = payload.orderNumber || jobNumber;
 
       const rawTechDetails = (payload as any).technicianDetails;
       const techDetailsObj: ITechnicianDetails | undefined =
@@ -231,9 +246,23 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
       const numericDeposit = Number((payload as any).depositPaid);
       const safeDeposit = Number.isFinite(numericDeposit) && numericDeposit >= 0 ? numericDeposit : 0;
       const depositMethod = String((payload as any).depositMethod || 'cash').trim().toLowerCase() || 'cash';
+      const handedIn = (payload as any).handedIn !== false;
+      const nowDate = new Date();
+      const paymentHistory = safeDeposit > 0
+            ? [{
+                    takenAt: nowDate,
+                    method: depositMethod,
+                    amount: safeDeposit,
+                    isDeposit: true,
+                    isPayout: false,
+              }]
+            : [];
 
       const newRequest = await RepairRequest.create({
             orderNumber,
+            jobNumber,
+            bookingNumber,
+            trackingCode,
             userId: payload.userId || user._id,
             shopId: payload.shopId ?? null,
             customerId,
@@ -243,6 +272,16 @@ const addNewRepairRequest = async (payload: IRepairRequest, files: Express.Multe
             price: safePrice,
             depositPaid: safeDeposit,
             depositMethod,
+            collectedWithCase: String((payload as any).collectedWithCase || 'without_case').trim(),
+            handedIn,
+            handedInAt: handedIn ? ((payload as any).handedInAt || nowDate) : null,
+            broughtInAt: !handedIn ? ((payload as any).broughtInAt || null) : null,
+            passcodeGiven: Boolean((payload as any).passcodeGiven || (passcodeField && (passcodeField as any).isSet)),
+            findMyOn: Boolean((payload as any).findMyOn),
+            itemsLeft: String((payload as any).itemsLeft || '').trim(),
+            conditionNote: String((payload as any).conditionNote || '').trim(),
+            readyBy: (payload as any).readyBy || payload.expectedCollectionDate || null,
+            paymentHistory,
             currency: payload.currency ? String(payload.currency).trim().toUpperCase() : (user.currency || 'GBP'),
             deviceModel: payload.deviceModel,
             category: payload.category || 'Mobile Phone',
@@ -457,6 +496,9 @@ const updateStatusByShopKeeper = async (
 
       if (payload.status === 'completed' || payload.status === 'ready-for-collection') {
             update.$set.completedAt = new Date();
+      }
+      if (payload.status === 'collected') {
+            update.$set.collectedAt = new Date();
       }
 
       if (payload.status === 'unable-to-repair') {

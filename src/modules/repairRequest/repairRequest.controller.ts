@@ -240,6 +240,54 @@ const updateRepairRequestDetails = catchAsync(async (req, res) => {
       });
 });
 
+import { buildReceiptFromRepair, trackPublicRepair } from '../receipt/receipt.service';
+
+const trackRepairPublic = catchAsync(async (req, res) => {
+      const job = typeof req.query.job === 'string' ? req.query.job : undefined;
+      const code = typeof req.query.code === 'string' ? req.query.code : undefined;
+      const jobCode = typeof req.query.jobCode === 'string'
+            ? req.query.jobCode
+            : typeof req.params.jobCode === 'string'
+              ? req.params.jobCode
+              : undefined;
+
+      const clientIp =
+            (req.headers['x-forwarded-for'] as string)?.split(',')[0]?.trim() ||
+            req.ip ||
+            'unknown';
+
+      const result = await trackPublicRepair({ job, code, jobCode, clientIp });
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: 'Repair status retrieved successfully',
+            data: result,
+      });
+});
+
+const getRepairReceipt = catchAsync(async (req, res) => {
+      const id = String(req.params.id);
+      const mode = String(req.query.mode || 'booking').toLowerCase() === 'collection'
+            ? 'collection'
+            : 'booking';
+      const format = String(req.query.format || 'json').toLowerCase();
+      const paperWidthMm = String(req.query.paper || '80') === '58' ? 58 : 80;
+      const reprint = req.query.reprint === '1' || req.query.reprint === 'true';
+
+      const result = await buildReceiptFromRepair(id, { mode, paperWidthMm, reprint });
+      if (format === 'html') {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            return res.status(StatusCodes.OK).send(result.html);
+      }
+
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: 'Repair receipt generated successfully',
+            data: result,
+      });
+});
+
 const repairRequestController = {
       addNewRepairRequest,
       getMyRepairRequestsHistory,
@@ -255,6 +303,8 @@ const repairRequestController = {
       getTechnicians,
       getCompletedRepairRequests,
       getCustomerRepairHistory,
+      trackRepairPublic,
+      getRepairReceipt,
 };
 
 export default repairRequestController;

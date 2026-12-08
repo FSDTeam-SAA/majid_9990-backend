@@ -9,7 +9,10 @@ router.post('/add', protect, upload.array('images', 6), repairRequestController.
 router.get('/completed', protect, repairRequestController.getCompletedRepairRequests); 
 router.get('/my-history', protect, repairRequestController.getMyRepairRequestsHistory);
 router.get('/technicians', protect, repairRequestController.getTechnicians);
+router.get('/public/track', repairRequestController.trackRepairPublic);
+router.get('/public/track/:jobCode', repairRequestController.trackRepairPublic);
 router.get('/customer-history', protect, repairRequestController.getCustomerRepairHistory);
+router.get('/:id/receipt', protect, repairRequestController.getRepairReceipt);
 router.get('/:id', repairRequestController.getSingleRepairRequest);
 router.put('/reassign/:id', protect, repairRequestController.updateRepairRequestDetails);
 router.put('/update-status/:id', protect, upload.array('images', 8), repairRequestController.updateStatusByShopKeeper);

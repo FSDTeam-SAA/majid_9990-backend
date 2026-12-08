@@ -127,6 +127,9 @@ export interface IPurchasePayoutDetails {
       storeCreditAmount?: number;
       transferStatus?: 'pending' | 'confirmed' | 'not_applicable';
       transferReference?: string;
+      payeeName?: string;
+      sortCode?: string;
+      accountLast4?: string;
       paidAt?: Date;
       idempotencyKey?: string;
 }
@@ -171,6 +174,8 @@ export interface IInvoice {
       };
       amountPaid?: number;
       invoiceNumber?: string;
+      receiptNumber?: string;
+      reprintedAt?: Date;
       draftReference?: string;
       isDraft?: boolean;
       currency?: string;
@@ -209,6 +214,13 @@ export interface IInvoiceTradeInDetails {
       serialNumber?: string;
       buyingPrice?: number;
       tradeInCredit?: number;
+      grade?: string;
+      gradeNote?: string;
+      findMyOff?: boolean;
+      blacklistClear?: boolean;
+      noFinance?: boolean;
+      dataWiped?: boolean;
+      overrideReason?: string;
 }
 
 export interface IScoreReview {
@@ -272,6 +284,8 @@ export interface IInvoicePayload {
       bankName?: string;
       amountPaid?: number;
       invoiceNumber?: string;
+      receiptNumber?: string;
+      reprintedAt?: Date;
       currency?: string;
       orderDetails?: IInvoiceOrderDetails | string;
       discountName?: string;

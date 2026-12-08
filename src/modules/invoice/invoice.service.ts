@@ -32,6 +32,7 @@ import RepairRequest from '../repairRequest/repairRequest.model';
 import { AuditLog } from '../customer/auditLog.model';
 import { Shop } from '../shop/shop.model';
 import cashManagementService from '../cashManagement/cashManagement.service';
+import { nextSaleReceiptNumber } from '../receipt/receiptCounter.model';
 import {
       applyPurchaseAccessFilter,
       completePurchasePayout,
@@ -472,6 +473,42 @@ const createInvoice = async (
                   }
             }
 
+            const payoutDetailsData = parseJsonObject<any>((payload as any).payoutDetails, 'payoutDetails');
+            const idVerificationData = parseJsonObject<any>((payload as any).idVerification, 'idVerification');
+
+            if (tradeInDetailsData && (Number(tradeInDetailsData.buyingPrice) > 0 || Number(tradeInDetailsData.tradeInCredit) > 0)) {
+                  if (!resolvedCustomerInfo) {
+                        throw new AppError('Trade-in requires a named customer (not Walk-in Customer).', StatusCodes.BAD_REQUEST);
+                  }
+                  if (payoutDetailsData?.method === 'bank_transfer') {
+                        const payee = String(payoutDetailsData.payeeName || bankDetails?.accountHolderName || '').trim();
+                        const sort = String(payoutDetailsData.sortCode || bankDetails?.sortCode || '').trim();
+                        const acctLast4 = String(
+                              payoutDetailsData.accountLast4 ||
+                              paymentDetails?.accountLastFour ||
+                              (bankDetails?.accountNumber ? String(bankDetails.accountNumber).slice(-4) : '')
+                        ).trim();
+                        if (!payee || !sort || !acctLast4) {
+                              throw new AppError('Bank transfer payout requires payee name, sort code, and account number.', StatusCodes.BAD_REQUEST);
+                        }
+                        payoutDetailsData.payeeName = payee;
+                        payoutDetailsData.sortCode = sort;
+                        payoutDetailsData.accountLast4 = acctLast4.slice(-4);
+                  }
+            }
+
+            const rawReceiptNo = String((payload as any).receiptNumber || '').trim();
+            const rawInvNo = String(payload.invoiceNumber ?? '').trim();
+            const generatedReceiptNo = rawReceiptNo
+                  ? rawReceiptNo
+                  : rawInvNo.startsWith('INV-')
+                    ? rawInvNo
+                    : await nextSaleReceiptNumber({
+                            shopId: shopId ? String(shopId) : null,
+                            shopkeeperId: String(shopkeeperId),
+                            date: customCreatedAt,
+                      });
+
             const invoiceCreateDoc: any = {
                   shopkeeperId,
                   shopId,
@@ -492,7 +529,10 @@ const createInvoice = async (
                   paymentDetails,
                   bankDetails,
                   amountPaid,
-                  invoiceNumber: String(payload.invoiceNumber ?? '').trim() || undefined,
+                  invoiceNumber: rawInvNo || generatedReceiptNo,
+                  receiptNumber: generatedReceiptNo,
+                  ...(payoutDetailsData ? { payoutDetails: payoutDetailsData } : {}),
+                  ...(idVerificationData ? { idVerification: idVerificationData } : {}),
                   currency: resolvedCurrency,
                   orderDetails,
                   discountName: payload.discountName?.trim(),

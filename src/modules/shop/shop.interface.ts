@@ -10,6 +10,13 @@ export interface IShop {
   shopkeeperId: Types.ObjectId;
   shopName: string;
   shopAddress: string;
+  addressLine1?: string;
+  town?: string;
+  county?: string;
+  postcode?: string;
+  website?: string;
+  vatNo?: string;
+  companyNo?: string;
   whatsappNumber?: string;
   googleReviewPageUrl?: string;
   image?: IShopImage | null;

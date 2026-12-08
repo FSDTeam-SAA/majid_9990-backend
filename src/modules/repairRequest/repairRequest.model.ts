@@ -102,9 +102,26 @@ const RepairHistorySchema = new Schema(
       { _id: false }
 );
 
+const RepairPaymentEntrySchema = new Schema(
+      {
+            takenAt: { type: Date, default: Date.now },
+            method: { type: String, trim: true, default: 'cash' },
+            amount: { type: Number, default: 0 },
+            cardLast4: { type: String, trim: true, default: '' },
+            cardBrand: { type: String, trim: true, default: '' },
+            entry: { type: String, trim: true, default: '' },
+            isDeposit: { type: Boolean, default: false },
+            isPayout: { type: Boolean, default: false },
+      },
+      { _id: false }
+);
+
 const RepairRequestSchema = new Schema<IRepairRequest>(
       {
             orderNumber: { type: String, index: true },
+            jobNumber: { type: String, trim: true, index: true },
+            bookingNumber: { type: String, trim: true, index: true },
+            trackingCode: { type: String, trim: true, uppercase: true },
             userId: {
                   type: Schema.Types.ObjectId,
                   ref: 'User',
@@ -126,6 +143,20 @@ const RepairRequestSchema = new Schema<IRepairRequest>(
             price: { type: Number, default: 0 },
             depositPaid: { type: Number, default: 0 },
             depositMethod: { type: String, trim: true, default: 'cash' },
+            collectedWithCase: { type: String, trim: true, default: 'without_case' },
+            handedIn: { type: Boolean, default: true },
+            handedInAt: { type: Date, default: null },
+            broughtInAt: { type: Date, default: null },
+            passcodeGiven: { type: Boolean, default: false },
+            findMyOn: { type: Boolean, default: false },
+            itemsLeft: { type: String, trim: true, default: '' },
+            conditionNote: { type: String, trim: true, default: '' },
+            workDone: { type: String, trim: true, default: '' },
+            warrantyText: { type: String, trim: true, default: '90 days on parts and labour' },
+            readyBy: { type: Date, default: null },
+            collectedAt: { type: Date, default: null },
+            reprintedAt: { type: Date, default: null },
+            paymentHistory: { type: [RepairPaymentEntrySchema], default: [] },
             currency: { type: String, default: 'GBP', uppercase: true },
             deviceModel: { type: String, required: true },
             category: { type: String, default: 'Mobile Phone' },

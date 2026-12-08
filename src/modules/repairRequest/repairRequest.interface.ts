@@ -87,8 +87,22 @@ export interface ITechnicianDetails {
       address?: string;
 }
 
+export interface IRepairPaymentEntry {
+      takenAt: Date | string;
+      method: string;
+      amount: number;
+      cardLast4?: string;
+      cardBrand?: string;
+      entry?: string;
+      isDeposit?: boolean;
+      isPayout?: boolean;
+}
+
 export interface IRepairRequest {
       orderNumber?: string;
+      jobNumber?: string;
+      bookingNumber?: string;
+      trackingCode?: string;
       userId: Types.ObjectId;
       shopId?: Types.ObjectId | null;
       customerId?: Types.ObjectId | null;
@@ -98,6 +112,20 @@ export interface IRepairRequest {
       price?: number;
       depositPaid?: number;
       depositMethod?: string;
+      collectedWithCase?: string;
+      handedIn?: boolean;
+      handedInAt?: Date | string;
+      broughtInAt?: Date | string;
+      passcodeGiven?: boolean;
+      findMyOn?: boolean;
+      itemsLeft?: string;
+      conditionNote?: string;
+      workDone?: string;
+      warrantyText?: string;
+      readyBy?: Date | string;
+      collectedAt?: Date | string;
+      reprintedAt?: Date | string;
+      paymentHistory?: IRepairPaymentEntry[];
       currency?: string;
       deviceModel: string;
       category?: string;

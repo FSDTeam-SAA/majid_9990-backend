@@ -296,6 +296,28 @@ const getRecentlyBought = catchAsync(async (req, res) => {
       });
 });
 
+import { buildReceiptFromInvoice } from '../receipt/receipt.service';
+
+const getInvoiceReceipt = catchAsync(async (req, res) => {
+      const id = String(req.params.id);
+      const format = String(req.query.format || 'json').toLowerCase();
+      const paperWidthMm = String(req.query.paper || '80') === '58' ? 58 : 80;
+      const reprint = req.query.reprint === '1' || req.query.reprint === 'true';
+
+      const result = await buildReceiptFromInvoice(id, { paperWidthMm, reprint });
+      if (format === 'html') {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            return res.status(StatusCodes.OK).send(result.html);
+      }
+
+      sendResponse(res, {
+            statusCode: StatusCodes.OK,
+            success: true,
+            message: 'Invoice receipt generated successfully',
+            data: result,
+      });
+});
+
 export default {
       createInvoice,
       savePurchaseDraft,
@@ -313,5 +335,6 @@ export default {
       sendReviewRequest,
       updateReviewStatus,
       attachCustomerToInvoice,
+      getInvoiceReceipt,
 };
 
