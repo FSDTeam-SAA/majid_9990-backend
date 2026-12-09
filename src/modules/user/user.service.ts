@@ -62,6 +62,15 @@ const registerUser = async (payload: IUser) => {
             throw new AppError('Password must be at least 6 characters long', StatusCodes.BAD_REQUEST);
       }
 
+      // Strip protected fields from registration payload so new accounts always start with balance 0
+      const {
+            balance: _ignoredBalance,
+            isVerified: _ignoredVerified,
+            otp: _ignoredOtp,
+            otpExpires: _ignoredOtpExpires,
+            ...safePayload
+      } = payload as any;
+
       let result: IUser;
 
       if (payload.role === 'staff') {
@@ -74,7 +83,8 @@ const registerUser = async (payload: IUser) => {
                   )) as IUser;
             } else {
                   result = await User.create({
-                        ...payload,
+                        ...safePayload,
+                        balance: 0,
                         isVerified: true,
                   });
             }
@@ -100,7 +110,8 @@ const registerUser = async (payload: IUser) => {
                   )) as IUser;
             } else {
                   result = await User.create({
-                        ...payload,
+                        ...safePayload,
+                        balance: 0,
                         otp: hashedOtp,
                         otpExpires,
                         isVerified: false,
@@ -278,7 +289,17 @@ const updateUserProfile = async (payload: any, email: string, file: any) => {
       if (!user) throw new AppError('No account found with the provided credentials.', StatusCodes.NOT_FOUND);
 
       // eslint-disable-next-line prefer-const
-      let updateData: any = { ...payload };
+      let {
+            balance: _ignoredBalance,
+            role: _ignoredRole,
+            isVerified: _ignoredVerified,
+            password: _ignoredPassword,
+            otp: _ignoredOtp,
+            otpExpires: _ignoredOtpExpires,
+            resetPasswordOtp: _ignoredResetOtp,
+            resetPasswordOtpExpires: _ignoredResetOtpExpires,
+            ...updateData
+      }: any = { ...payload };
       let oldImagePublicId: string | undefined;
 
       if (typeof updateData.logoSettings === 'string') {
