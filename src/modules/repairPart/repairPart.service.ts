@@ -58,6 +58,7 @@ export class RepairPartService {
 
       results = results.filter((d) => {
         const name = d.modelName.toLowerCase();
+        const brandName = d.brand.toLowerCase();
         const code = d.modelCode.toLowerCase();
         const codeNoSM = code.replace(/^sm-/, '');
         const codeBase = codeNoSM.replace(/\/(dsn|ds)$/i, '');
@@ -65,6 +66,8 @@ export class RepairPartService {
 
         const matchesQuery =
           name.includes(q) ||
+          brandName.includes(q) ||
+          `${brandName} ${name}`.includes(q) ||
           code.includes(q) ||
           codeNoSM.includes(cleanQ) ||
           codeBase.includes(normQ) ||
