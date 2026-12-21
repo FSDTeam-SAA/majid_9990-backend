@@ -249,20 +249,84 @@ const updateShop = async (user: any, shopId: string, payload: any) => {
 
   if (payload.hardwareDefaults && typeof payload.hardwareDefaults === 'object') {
     const hw = payload.hardwareDefaults;
-    const rawPaper = Number(hw.paperWidthMm);
-    const rawCopies = Math.round(Number(hw.copiesPerReceipt));
+    const existingHw = (shop as any).hardwareDefaults || {};
+    const rawPaper = Number(hw.paperWidthMm ?? existingHw.paperWidthMm);
+    const rawCopies = Math.round(Number(hw.copiesPerReceipt ?? existingHw.copiesPerReceipt));
+    const rawPrinterPort = Math.round(Number(hw.printerPort ?? existingHw.printerPort));
+    const rawLabelPort = Math.round(Number(hw.labelPrinterPort ?? existingHw.labelPrinterPort));
+    const rawLabelWidth = Number(hw.labelWidthMm ?? existingHw.labelWidthMm);
+    const rawLabelHeight = Number(hw.labelHeightMm ?? existingHw.labelHeightMm);
+    const rawLabelCopies = Math.round(Number(hw.labelCopies ?? existingHw.labelCopies));
     updateData.hardwareDefaults = {
-      printerName: String(hw.printerName || '').trim(),
-      printerModel: String(hw.printerModel || '').trim(),
-      printerConnectionType: String(hw.printerConnectionType || '').trim(),
-      printerAddress: String(hw.printerAddress || '').trim(),
+      printerName:
+        hw.printerName !== undefined
+          ? String(hw.printerName || '').trim()
+          : String(existingHw.printerName || '').trim(),
+      printerModel:
+        hw.printerModel !== undefined
+          ? String(hw.printerModel || '').trim()
+          : String(existingHw.printerModel || '').trim(),
+      printerConnectionType:
+        hw.printerConnectionType !== undefined
+          ? String(hw.printerConnectionType || '').trim()
+          : String(existingHw.printerConnectionType || '').trim(),
+      printerAddress:
+        hw.printerAddress !== undefined
+          ? String(hw.printerAddress || '').trim()
+          : String(existingHw.printerAddress || '').trim(),
+      printerPort:
+        Number.isFinite(rawPrinterPort) && rawPrinterPort >= 1 && rawPrinterPort <= 65535
+          ? rawPrinterPort
+          : 9100,
       paperWidthMm: rawPaper === 58 ? 58 : 80,
-      autoPrintAfterSale: hw.autoPrintAfterSale !== false,
+      autoPrintAfterSale:
+        hw.autoPrintAfterSale !== undefined
+          ? hw.autoPrintAfterSale !== false
+          : existingHw.autoPrintAfterSale !== false,
       copiesPerReceipt:
         Number.isFinite(rawCopies) && rawCopies >= 1 && rawCopies <= 10
           ? rawCopies
           : 1,
-      openCashDrawerOnCashSale: hw.openCashDrawerOnCashSale !== false,
+      openCashDrawerOnCashSale:
+        hw.openCashDrawerOnCashSale !== undefined
+          ? hw.openCashDrawerOnCashSale !== false
+          : existingHw.openCashDrawerOnCashSale !== false,
+      labelPrinterName:
+        hw.labelPrinterName !== undefined
+          ? String(hw.labelPrinterName || '').trim()
+          : String(existingHw.labelPrinterName || '').trim(),
+      labelPrinterModel:
+        hw.labelPrinterModel !== undefined
+          ? String(hw.labelPrinterModel || '').trim()
+          : String(existingHw.labelPrinterModel || '').trim(),
+      labelPrinterConnectionType:
+        hw.labelPrinterConnectionType !== undefined
+          ? String(hw.labelPrinterConnectionType || '').trim()
+          : String(existingHw.labelPrinterConnectionType || '').trim(),
+      labelPrinterAddress:
+        hw.labelPrinterAddress !== undefined
+          ? String(hw.labelPrinterAddress || '').trim()
+          : String(existingHw.labelPrinterAddress || '').trim(),
+      labelPrinterPort:
+        Number.isFinite(rawLabelPort) && rawLabelPort >= 1 && rawLabelPort <= 65535
+          ? rawLabelPort
+          : 9100,
+      labelWidthMm:
+        Number.isFinite(rawLabelWidth) && rawLabelWidth >= 20 && rawLabelWidth <= 150
+          ? rawLabelWidth
+          : 58,
+      labelHeightMm:
+        Number.isFinite(rawLabelHeight) && rawLabelHeight >= 15 && rawLabelHeight <= 200
+          ? rawLabelHeight
+          : 35,
+      autoPrintLabels:
+        hw.autoPrintLabels !== undefined
+          ? hw.autoPrintLabels !== false
+          : existingHw.autoPrintLabels !== false,
+      labelCopies:
+        Number.isFinite(rawLabelCopies) && rawLabelCopies >= 1 && rawLabelCopies <= 10
+          ? rawLabelCopies
+          : 1,
       updatedAt: new Date(),
     };
   }

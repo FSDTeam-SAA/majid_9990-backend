@@ -630,7 +630,7 @@ const createInvoice = async (
                         {
                               _id: repairRequestId,
                               userId: shopkeeperId,
-                              status: { $in: ['completed', 'approved'] },
+                              status: { $in: ['completed', 'ready-for-collection', 'approved'] },
                         },
                         { $set: { status: 'collected' } },
                         { new: true, session }
